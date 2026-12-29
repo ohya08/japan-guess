@@ -6,7 +6,7 @@
 <title>日本どこあて オンライン</title>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--acc:#ff5a3c;--ok:#1e7a4d;--panel:rgba(18,28,28,.82);--ink:#1b2a2a;--paper:#fbf7ee;--line:#e3dccb;--mute:#5b6b69}
+:root{--acc:#ff5a3c;--ok:#1e7a4d;--panel:rgba(18,28,28,.82);--ink:#1b2a2a;--paper:#fbf7ee;--line:#e3dccb;--mute:#5b6b69;--A:#2f6fdf;--B:#ff5a3c}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:#111}
 button{font:inherit;min-height:44px;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
@@ -14,6 +14,7 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 .go{background:var(--acc);color:#fff;font-weight:800;font-size:17px}
 .sub2{background:#fff;border:2px solid #d8ceb6;color:var(--ink)}
+.link{background:none;color:var(--mute);min-height:36px;text-decoration:underline}
 #pano{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh}
 #lock{position:fixed;inset:0;z-index:1;display:none}
 #hud{position:fixed;top:10px;right:10px;z-index:3;display:flex;background:var(--panel);color:#fff;border-radius:12px;overflow:hidden;font-size:12px}
@@ -21,13 +22,25 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #hud div:first-child{border:0}
 #hud b{display:block;font-size:18px;line-height:1.2}
 #timer.low b{color:#ff8a73}
-#compass{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
-#needle{width:44px;height:44px}
+#compass{position:fixed;top:10px;left:10px;z-index:3;width:52px;height:52px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+#needle{width:40px;height:40px}
+#duel{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;width:min(520px,calc(100vw - 330px));display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:var(--panel);color:#fff;border-radius:12px;padding:6px 10px}
+.side{display:grid;gap:3px;font-size:12px;min-width:0}
+.side .who{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.side.B .who{justify-content:flex-end}
+.hp{height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.hp i{display:block;height:100%;transition:width .6s}
+.side.A .hp i{background:var(--A)}
+.side.B .hp i{background:var(--B);margin-left:auto}
+.side .n{font-weight:800;font-size:15px}
+.side.B .n{text-align:right}
+.mult{font-size:11px;opacity:.85}
+.vs{font-weight:800;font-size:13px;opacity:.8}
 #tools{position:fixed;left:10px;bottom:24px;z-index:3;display:grid;gap:8px}
 #tools button{width:48px;height:48px;padding:0;background:var(--panel);color:#fff;font-size:20px;display:grid;place-items:center}
 #tools button[hidden]{display:none}
 #tools button svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#wait{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
+#wait{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
 #gbox{position:fixed;right:16px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:6px;width:var(--w0);transition:width .15s}
 #gbox:hover,#gbox.pin{width:var(--w1)}
 #gbox .mapwrap{height:var(--h0);border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.45);transition:height .15s;opacity:.75}
@@ -49,40 +62,66 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
   #mapBtn{display:grid;place-items:center;position:fixed;right:16px;bottom:24px;z-index:3;width:64px;height:64px;border-radius:50%;padding:0;background:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.4)}
   #mapBtn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2}
   #hud{font-size:11px}#hud div{padding:4px 10px}#hud b{font-size:15px}
-  #compass{left:10px;top:10px;transform:none;width:48px;height:48px}#needle{width:38px;height:38px}
-  #wait{top:64px;font-size:13px}
+  #compass{width:44px;height:44px}#needle{width:34px;height:34px}
+  #duel{top:62px;left:10px;right:10px;width:auto;transform:none}
+  #wait{top:128px;font-size:13px}
 }
 #gbox.full{inset:0!important;width:auto!important;transform:none!important;gap:0}
 #gbox.full .mapwrap{flex:1;height:auto!important;border-radius:0;opacity:1}
 #gbox.full #gctl,#gbox.full .go,#gbox.full #closeMap{display:none}
-#panel{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);padding:14px 16px 18px;text-align:center;box-shadow:0 -6px 20px rgba(0,0,0,.25);max-height:55vh;overflow:auto}
-#panel .num{font-size:32px;font-weight:800;color:var(--acc);line-height:1.1}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);padding:14px 16px 18px;text-align:center;box-shadow:0 -6px 20px rgba(0,0,0,.25);max-height:58vh;overflow:auto}
+#panel .num{font-size:30px;font-weight:800;color:var(--acc);line-height:1.15}
 #panel .meter{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px auto;max-width:520px}
 #panel .meter i{display:block;height:100%;background:var(--acc)}
 #panel .place{font-size:13px;color:var(--mute)}
 #panel .go{min-width:220px;margin-top:10px}
+.dmg{font-size:18px;font-weight:800;margin:4px 0}
+.hpRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:6px auto}
+.hpRow .hp{background:var(--line)}
+.hpRow .lbl{font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.hpRow .A i{background:var(--A)}.hpRow .B i{background:var(--B)}
 table{margin:8px auto 0;border-collapse:collapse;font-size:14px;max-width:560px;width:100%}
-td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 td.r{text-align:right;white-space:nowrap}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.av{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:13px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.av.big{width:72px;height:72px;font-size:30px;border-width:3px}
+.pn{display:inline-flex;align-items:center;gap:6px}
+.lv{font-size:11px;background:var(--ink);color:#fff;border-radius:6px;padding:0 5px;margin-left:4px}
 .dlg{position:fixed;inset:0;z-index:9;background:#18302f;display:grid;place-items:center;padding:16px;overflow:auto}
-.box{background:var(--paper);border-radius:16px;padding:22px;width:min(480px,100%)}
+.dlg.over{z-index:11;background:rgba(0,0,0,.6)}
+.box{background:var(--paper);border-radius:16px;padding:22px;width:min(500px,100%);max-height:calc(100dvh - 32px);overflow:auto}
 .box h2{margin:0 0 6px;font-size:30px;line-height:1.1}
-.box h3{margin:14px 0 4px;font-size:16px}
+.box h3{margin:16px 0 4px;font-size:16px}
 input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border:2px solid #d8ceb6;border-radius:10px;margin:4px 0 10px;background:#fff}
+input[type=file]{padding:8px}
 .lab{font-size:13px;color:var(--mute)}
-.row{display:flex;gap:8px}.row>*{flex:1}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}
 .seg label{display:block;text-align:center;border:2px solid #d8ceb6;border-radius:10px;padding:8px 4px;font-size:13px;cursor:pointer;background:#fff}
 .seg input{display:none}
 .seg label:has(input:checked){border-color:var(--acc);color:var(--acc);font-weight:800}
 .seg.off{pointer-events:none;opacity:.6}
 .err{color:#c0392b;font-size:14px;min-height:1em}
+.ok{color:var(--ok);font-size:14px}
 .code{font-size:40px;font-weight:800;letter-spacing:.15em;text-align:center;color:var(--acc);line-height:1.1}
 .plist{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
-.plist li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px}
+.plist li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;display:flex;align-items:center;gap:6px}
 .plist .off{color:var(--mute)}
-.keys{font-size:12px;color:var(--mute);margin-top:10px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.team{border-radius:10px;padding:8px;background:#fff;border:2px solid var(--line);min-width:0}
+.team.A{border-color:var(--A)}.team.B{border-color:var(--B)}
+.team h4{margin:0 0 4px;font-size:14px}
+.team.A h4{color:var(--A)}.team.B h4{color:var(--B)}
+.team .plist{margin:0 0 6px}
+.team .plist li{font-size:13px;padding:4px 6px}
+.team button{width:100%;min-height:36px;font-size:13px}
+.me{display:flex;gap:14px;align-items:center;margin:8px 0 4px}
+.me .nm{font-size:22px;font-weight:800;line-height:1.1}
+.xp{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0}
+.xp i{display:block;height:100%;background:var(--ok)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.modes{display:grid;gap:8px;margin-top:14px}
+.keys{font-size:12px;color:var(--mute);margin-top:12px}
 #loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;color:#fff;font-size:18px;background:#111;text-align:center;padding:16px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -93,10 +132,11 @@ input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12
 <div id="lock"></div>
 
 <div id="hud" hidden>
-  <div>ラウンド<b id="rnd">1/5</b></div>
-  <div>スコア<b id="tot">0</b></div>
+  <div>ラウンド<b id="rnd">1</b></div>
+  <div id="scoreBox">スコア<b id="tot">0</b></div>
   <div id="timer" hidden>残り<b id="tleft">0:00</b></div>
 </div>
+<div id="duel" hidden></div>
 <div id="compass" hidden><svg id="needle" viewBox="0 0 44 44"><polygon points="22,3 27,22 17,22" fill="#ff5a3c"/><polygon points="22,41 27,22 17,22" fill="#fff"/></svg></div>
 <div id="wait" hidden></div>
 <div id="tools" hidden>
@@ -114,7 +154,7 @@ input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12
 </div>
 <div id="panel" hidden></div>
 
-<!-- 入口：合言葉 -->
+<!-- 合言葉 -->
 <div class="dlg" id="gate" hidden><div class="box">
   <h2>日本どこあて</h2>
   <p>招待された人だけが遊べます。合言葉を入れてください。</p>
@@ -125,43 +165,84 @@ input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12
   </form>
 </div></div>
 
-<!-- ロビー -->
-<div class="dlg" id="lobby" hidden><div class="box">
+<!-- ホーム -->
+<div class="dlg" id="home" hidden><div class="box">
   <h2>日本どこあて</h2>
-  <div id="enter">
-    <div class="lab">あなたの名前</div>
-    <input id="name" maxlength="12" autocomplete="nickname" placeholder="なまえ">
-    <button class="go" id="create" style="width:100%">部屋を作る</button>
-    <h3>部屋に入る</h3>
-    <div class="row"><input id="joinCode" maxlength="4" autocapitalize="characters" placeholder="部屋コード"><button class="sub2" id="join" style="flex:none;margin:4px 0 10px">入る</button></div>
-    <div class="err" id="lobbyErr"></div>
-  </div>
-  <div id="roomView" hidden>
-    <div class="lab" style="text-align:center">部屋コード</div>
-    <div class="code" id="codeTxt"></div>
-    <button class="sub2" id="invite" style="width:100%;margin:8px 0">招待URLをコピー</button>
-    <div class="lab" id="inviteTxt" style="word-break:break-all"></div>
-    <h3>参加者</h3>
-    <ul class="plist" id="plist"></ul>
-    <div class="lab">ルール</div>
-    <div class="seg" id="modeSeg">
-      <label><input type="radio" name="mode" value="move" checked>移動あり</label>
-      <label><input type="radio" name="mode" value="nomove">移動なし</label>
-      <label><input type="radio" name="mode" value="nmpz">見回しも<br>ズームもなし</label>
-    </div>
-    <div class="lab">制限時間（1ラウンド）</div>
-    <select id="time"><option value="0">なし</option><option value="60">1分</option><option value="120" selected>2分</option><option value="180">3分</option><option value="300">5分</option></select>
-    <button class="go" id="start" style="width:100%">ゲームを始める</button>
-    <div class="lab" id="hostNote" style="text-align:center;margin-top:8px"></div>
-    <button id="leave" style="background:none;color:var(--mute);width:100%;min-height:36px;margin-top:4px">部屋を出る</button>
+  <div class="me" id="meCard"></div>
+  <button class="link" id="editProf" style="padding:0">プロフィール・アカウント設定</button>
+  <div class="modes">
+    <button class="go" id="solo">ひとりで遊ぶ</button>
+    <button class="sub2" id="create">部屋を作って友達と遊ぶ</button>
+    <div class="row"><input id="joinCode" maxlength="4" autocapitalize="characters" placeholder="部屋コード" style="margin:0"><button class="sub2" id="join" style="flex:none">部屋に入る</button></div>
+    <div class="err" id="homeErr"></div>
   </div>
   <div class="keys">操作：矢印キーで移動・見回し ／ スペースで予想を確定・次へ ／ R スタート地点 ／ Z ひとつ戻る</div>
+</div></div>
+
+<!-- 部屋 -->
+<div class="dlg" id="lobby" hidden><div class="box">
+  <div class="lab" style="text-align:center">部屋コード</div>
+  <div class="code" id="codeTxt"></div>
+  <button class="sub2" id="invite" style="width:100%;margin:8px 0">招待URLをコピー</button>
+  <div class="lab" id="inviteTxt" style="word-break:break-all"></div>
+  <div class="lab">ゲームの種類</div>
+  <div class="seg" id="gmSeg">
+    <label><input type="radio" name="gm" value="classic" checked>みんなで<br>5ラウンド</label>
+    <label><input type="radio" name="gm" value="duel">デュエル<br>1対1</label>
+    <label><input type="radio" name="gm" value="team">チーム<br>デュエル</label>
+  </div>
+  <div class="lab" id="gmNote"></div>
+  <div id="teamsBox" hidden><div class="teams">
+    <div class="team A"><h4>青チーム</h4><ul class="plist" id="tA"></ul><button class="sub2" id="toA">青チームに入る</button></div>
+    <div class="team B"><h4>赤チーム</h4><ul class="plist" id="tB"></ul><button class="sub2" id="toB">赤チームに入る</button></div>
+  </div></div>
+  <h3>参加者</h3>
+  <ul class="plist" id="plist"></ul>
+  <div class="lab">移動のルール</div>
+  <div class="seg" id="modeSeg">
+    <label><input type="radio" name="mode" value="move" checked>移動あり</label>
+    <label><input type="radio" name="mode" value="nomove">移動なし</label>
+    <label><input type="radio" name="mode" value="nmpz">見回しも<br>ズームもなし</label>
+  </div>
+  <div class="lab" id="timeLab">制限時間（1ラウンド）</div>
+  <select id="time"><option value="0">なし</option><option value="60">1分</option><option value="120" selected>2分</option><option value="180">3分</option><option value="300">5分</option></select>
+  <button class="go" id="start" style="width:100%">ゲームを始める</button>
+  <div class="lab" id="hostNote" style="text-align:center;margin-top:8px"></div>
+  <button class="link" id="leave" style="width:100%">部屋を出る</button>
+</div></div>
+
+<!-- プロフィール -->
+<div class="dlg over" id="prof" hidden><div class="box">
+  <h2 id="profTitle">プロフィール</h2>
+  <div class="me"><span id="profAv"></span><div style="flex:1;min-width:0"><div class="lab">アイコン画像（正方形に切り取られます）</div><input type="file" id="iconFile" accept="image/*"><button class="link" id="iconClear" style="padding:0">アイコンを外す</button></div></div>
+  <div class="lab">名前</div>
+  <input id="name" maxlength="12" autocomplete="nickname" placeholder="なまえ">
+  <div class="err" id="profErr"></div>
+  <button class="go" id="profSave" style="width:100%">保存する</button>
+  <div id="acct">
+    <h3>アカウント</h3>
+    <div id="acctAnon">
+      <p class="lab" style="margin:0 0 6px">このアカウントは、このブラウザに保存されています。別の端末でも使うときは、IDとパスワードを設定してください。</p>
+      <div class="row"><input id="newId" autocomplete="username" placeholder="ID（英数字3〜20文字）"><input id="newPw" type="password" autocomplete="new-password" placeholder="パスワード（6文字以上）"></div>
+      <button class="sub2" id="linkBtn" style="width:100%">IDとパスワードを設定</button>
+      <h3>別の端末で作ったアカウントを使う</h3>
+      <p class="lab" style="margin:0 0 6px">ログインすると、このブラウザのいまのアカウントから切り替わります。</p>
+      <div class="row"><input id="loginId" autocomplete="username" placeholder="ID"><input id="loginPw" type="password" autocomplete="current-password" placeholder="パスワード"></div>
+      <button class="sub2" id="loginBtn" style="width:100%">ログイン</button>
+    </div>
+    <div id="acctMail" hidden>
+      <p id="acctInfo"></p>
+      <button class="sub2" id="logoutBtn" style="width:100%">ログアウト</button>
+    </div>
+    <div class="err" id="acctErr"></div><div class="ok" id="acctOk"></div>
+  </div>
+  <button class="link" id="profClose" style="width:100%">閉じる</button>
 </div></div>
 
 <div id="loading">読み込んでいます…</div>
 
 <script type="module">
-// ===== ここに Firebase の設定を貼り付ける（ページに書いても問題ない情報です） =====
+// ===== Firebase の設定（ページに書いても問題ない情報です） =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA-42LjdbBRo1M2Il9uzl98KuidkCUG-d4",
   authDomain: "japan-guess-online.firebaseapp.com",
@@ -171,46 +252,62 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "852291032714",
   appId: "1:852291032714:web:6f41a64d9563952f0cbf73"
 };
-// ===================================================================================
+// ================================================================
 
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getDatabase,ref,set,get,update,onValue,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getDatabase,ref,set,get,update,remove,onValue,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-const ROUNDS=5,MAX=5000,JAPAN={lat:36.5,lng:137.5};
+// ---------- 定数 ----------
+const ROUNDS=5,MAX=5000,HP0=6000,AFTER_FIRST=15,DUEL_MAX_ROUNDS=30,JAPAN={lat:36.5,lng:137.5};
 const COLORS=['#ff5a3c','#2f6fdf','#e0a800','#9b4dd6','#e64a9b','#14a3a3','#7a5c3c','#5a6b7a'];
+const TEAM={A:{name:'青チーム',color:'#2f6fdf'},B:{name:'赤チーム',color:'#ff5a3c'}};
 const AREAS=[
  [41.4,45.4,139.8,145.5,3],[37.0,41.5,139.5,141.9,3],[34.6,37.9,136.7,140.9,4],
  [33.5,36.3,134.2,136.9,3],[34.0,35.6,130.9,134.4,2],[32.8,34.4,132.4,134.8,1.5],
  [31.0,34.0,129.7,132.0,2.5],[26.0,26.9,127.6,128.3,0.5]
 ];
 const SIZES=[[240,170,360,260],[320,230,520,380],[420,300,720,520],[560,400,960,640]];
+const ID_DOMAIN='@players.japan-guess-online.firebaseapp.com';
+
+// ---------- 小道具 ----------
 const $=i=>document.getElementById(i);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const fmt=n=>Math.round(n||0).toLocaleString('ja-JP');
 const dist=d=>d<1?`${fmt(d*1000)} m`:d<10?`${d.toFixed(1)} km`:`${fmt(d)} km`;
 const score=d=>d<0.05?MAX:Math.round(MAX*Math.exp(-d/200));
 const isMobile=()=>matchMedia('(max-width:700px)').matches;
+const lvOf=xp=>Math.floor(Math.sqrt((xp||0)/300))+1;
+const lvBase=l=>300*(l-1)**2;
 function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-const show=id=>{for(const x of['gate','lobby','loading'])$(x).hidden=x!==id};
+const SCREENS=['gate','home','lobby','loading'];
+const show=id=>{for(const x of SCREENS)$(x).hidden=x!==id};
 const loadingMsg=m=>{$('loading').textContent=m;show('loading')};
+const okIcon=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+function avatar(p,cls='',color){
+  if(p&&okIcon(p.icon))return `<img class="av ${cls}" src="${p.icon}" alt="">`;
+  const n=(p?.name||'?').trim().slice(0,1)||'?';
+  return `<span class="av ${cls}" style="background:${color||'#5a6b7a'}">${esc(n)}</span>`;
+}
 
-// ---------- 招待リンクの読み取り（# の後ろはサーバーに送られない） ----------
+// ---------- 招待リンク（# の後ろはサーバーに送られない） ----------
 const hp=new URLSearchParams(location.hash.slice(1));
 if(hp.get('p'))store.set('jp-pass',hp.get('p'));
 let wantRoom=(hp.get('r')||'').toUpperCase();
 if(location.hash)history.replaceState(null,'',location.pathname);
 
 // ---------- Firebase ----------
-if(!FIREBASE_CONFIG.apiKey){loadingMsg('Firebase の設定がまだ貼り付けられていません。');throw new Error('no config')}
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getDatabase(app);
-let uid=null,pass=store.get('jp-pass'),offset=0;
+let user=null,uid=null,pass=store.get('jp-pass'),offset=0,mapsReady=false,prof=null,meUnsub=null;
 onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
 const now=()=>Date.now()+offset;
 
-onAuthStateChanged(auth,u=>{if(u){uid=u.uid;enter()}});
-signInAnonymously(auth).catch(()=>loadingMsg('接続できませんでした。時間をおいて開き直してください。'));
+onAuthStateChanged(auth,u=>{
+  if(!u){signInAnonymously(auth).catch(()=>loadingMsg('接続できませんでした。時間をおいて開き直してください。'));return}
+  if(u.uid===uid){user=u;renderAcct();return}
+  user=u;uid=u.uid;enter();
+});
 
 async function enter(){
   if(!pass){show('gate');return}
@@ -218,13 +315,13 @@ async function enter(){
   try{
     await set(ref(db,`members/${uid}`),pass);
     k=(await get(ref(db,'config/mapsKey'))).val();
-  }catch(e){
-    store.del('jp-pass');pass=null;$('passErr').textContent='合言葉がちがいます。';show('gate');return;
-  }
+  }catch(e){store.del('jp-pass');pass=null;$('passErr').textContent='合言葉がちがいます。';show('gate');return}
   if(!k){loadingMsg('地図のキーが設定されていません。ホストに知らせてください。');return}
-  try{await loadMaps(k)}catch(e){loadingMsg('Google Maps を読み込めませんでした。');return}
-  initMaps();
-  lobby();
+  if(!mapsReady){
+    try{await loadMaps(k)}catch(e){loadingMsg('Google Maps を読み込めませんでした。');return}
+    initMaps();mapsReady=true;
+  }
+  watchMe();
 }
 $('passForm').onsubmit=e=>{e.preventDefault();pass=$('pass').value.trim();if(!pass)return;store.set('jp-pass',pass);$('passErr').textContent='';loadingMsg('確認しています…');enter()};
 
@@ -239,6 +336,92 @@ function loadMaps(k){
   });
 }
 
+// ---------- 自分のプロフィール ----------
+let firstProf=true;
+function watchMe(){
+  if(meUnsub)meUnsub();firstProf=true;
+  meUnsub=onValue(ref(db,`profiles/${uid}`),s=>{
+    prof=s.val();profs[uid]=prof;
+    if(!prof?.name){openProf(true);return}
+    renderHome();
+    if(firstProf){
+      firstProf=false;$('prof').hidden=true;
+      if(!code){goHome();if(wantRoom){const c=wantRoom;wantRoom='';joinRoom(c)}}
+    }
+    if(room)render();
+  });
+}
+function renderHome(){
+  if(!prof)return;
+  const l=lvOf(prof.xp),a=lvBase(l),b=lvBase(l+1);
+  $('meCard').innerHTML=`${avatar(prof,'big',COLORS[0])}<div style="flex:1;min-width:0"><div class="nm">${esc(prof.name)}</div>
+    <div class="lab">レベル <b>${l}</b>　${fmt((prof.xp||0)-a)} / ${fmt(b-a)} XP</div><div class="xp"><i style="width:${((prof.xp||0)-a)/(b-a)*100}%"></i></div>
+    <div class="stats"><span>対戦 ${fmt(prof.games)}</span><span>勝利 ${fmt(prof.wins)}</span><span>5ラウンド最高 ${fmt(prof.best)}</span></div></div>`;
+}
+function goHome(){
+  clearInterval(tId);hideGame();show('home');renderHome();
+  if(wantRoom)$('joinCode').value=wantRoom;
+}
+
+// プロフィール編集
+let newIcon;
+function openProf(first){
+  newIcon=undefined;$('iconFile').value='';
+  $('profTitle').textContent=first?'はじめまして！':'プロフィール';
+  $('name').value=prof?.name||store.get('jp-name')||'';
+  $('profAv').innerHTML=avatar(prof||{name:$('name').value},'big',COLORS[0]);
+  $('profClose').hidden=first;$('acct').hidden=first;
+  $('profErr').textContent='';$('acctErr').textContent='';$('acctOk').textContent='';
+  renderAcct();
+  if(first){$('loading').textContent='';show('loading')}
+  $('prof').hidden=false;
+}
+function renderAcct(){
+  if(!user)return;
+  const anon=user.isAnonymous;
+  $('acctAnon').hidden=!anon;$('acctMail').hidden=anon;
+  if(!anon)$('acctInfo').textContent=`ID「${(user.email||'').replace(ID_DOMAIN,'')}」でログインしています。別の端末でも、このIDとパスワードでログインできます。`;
+}
+$('editProf').onclick=()=>openProf(false);
+$('profClose').onclick=()=>{$('prof').hidden=true};
+$('iconFile').onchange=async()=>{
+  const f=$('iconFile').files[0];if(!f)return;
+  try{
+    const img=await createImageBitmap(f),s=Math.min(img.width,img.height),c=document.createElement('canvas');
+    c.width=c.height=128;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+    newIcon=c.toDataURL('image/jpeg',0.82);
+    $('profAv').innerHTML=avatar({icon:newIcon},'big');$('profErr').textContent='';
+  }catch(e){$('profErr').textContent='この画像は読み込めませんでした。'}
+};
+$('iconClear').onclick=()=>{newIcon=null;$('iconFile').value='';$('profAv').innerHTML=avatar({name:$('name').value},'big',COLORS[0])};
+$('profSave').onclick=async()=>{
+  const n=$('name').value.trim();if(!n){$('profErr').textContent='名前を入れてください。';return}
+  const u={name:n};if(newIcon!==undefined)u.icon=newIcon;
+  if(!prof)Object.assign(u,{xp:0,games:0,wins:0,best:0,created:serverTimestamp()});
+  try{
+    await update(ref(db,`profiles/${uid}`),u);store.set('jp-name',n);$('prof').hidden=true;
+    if(code)update(roomRef(`players/${uid}`),{name:n});
+  }catch(e){$('profErr').textContent='保存できませんでした。'}
+};
+const toEmail=id=>id.trim().toLowerCase()+ID_DOMAIN;
+const idOk=id=>/^[a-z0-9_-]{3,20}$/i.test(id.trim());
+$('linkBtn').onclick=async()=>{
+  $('acctErr').textContent='';$('acctOk').textContent='';
+  const id=$('newId').value,pw=$('newPw').value;
+  if(!idOk(id)){$('acctErr').textContent='IDは英数字（_ - も可）3〜20文字にしてください。';return}
+  if(pw.length<6){$('acctErr').textContent='パスワードは6文字以上にしてください。';return}
+  try{await linkWithCredential(user,EmailAuthProvider.credential(toEmail(id),pw));user=auth.currentUser;$('newPw').value='';$('acctOk').textContent='設定しました。別の端末でもこのIDでログインできます。';renderAcct()}
+  catch(e){$('acctErr').textContent=e.code==='auth/email-already-in-use'||e.code==='auth/credential-already-in-use'?'そのIDはもう使われています。':e.code==='auth/operation-not-allowed'?'ID登録がまだ有効になっていません。ホストに知らせてください。':'設定できませんでした。'}
+};
+$('loginBtn').onclick=async()=>{
+  $('acctErr').textContent='';
+  const id=$('loginId').value,pw=$('loginPw').value;
+  if(!idOk(id)||!pw){$('acctErr').textContent='IDとパスワードを入れてください。';return}
+  try{if(code)await leaveRoom();await signInWithEmailAndPassword(auth,toEmail(id),pw);$('loginPw').value='';$('prof').hidden=true}
+  catch(e){$('acctErr').textContent='IDかパスワードがちがいます。'}
+};
+$('logoutBtn').onclick=async()=>{if(code)await leaveRoom();$('prof').hidden=true;await signOut(auth)};
+
 // ---------- 地図・ストリートビュー ----------
 let sv,pano,gmap,guessMarker,marks=[],hist=[],undoing=false,startId=null,sizeIx=+(store.get('jp-sv-size')??1);
 function applySize(){
@@ -248,29 +431,19 @@ function applySize(){
 }
 applySize();
 if(store.get('jp-sv-pin')==='1'){$('gbox').classList.add('pin');$('gpin').classList.add('on')}
-
 function initMaps(){
-  if(pano)return;
   sv=new google.maps.StreetViewService();
   pano=new google.maps.StreetViewPanorama($('pano'),{addressControl:false,showRoadLabels:false,fullscreenControl:false,zoomControl:false,panControl:false,motionTracking:false,motionTrackingControl:false,enableCloseButton:false});
   pano.addListener('pov_changed',()=>{$('needle').style.transform=`rotate(${-pano.getPov().heading}deg)`});
-  pano.addListener('pano_changed',()=>{
-    const id=pano.getPano();
-    if(undoing){undoing=false;return}
-    if(hist[hist.length-1]!==id)hist.push(id);
-  });
+  pano.addListener('pano_changed',()=>{const id=pano.getPano();if(undoing){undoing=false;return}if(hist[hist.length-1]!==id)hist.push(id)});
   gmap=new google.maps.Map($('gmap'),{center:JAPAN,zoom:5,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',draggableCursor:'crosshair',keyboardShortcuts:false});
   guessMarker=new google.maps.Marker({map:null});
-  gmap.addListener('click',e=>{
-    if(!canGuess())return;
-    myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setMap(gmap);setGo();
-  });
+  gmap.addListener('click',e=>{if(!canGuess())return;myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setMap(gmap);setGo()});
 }
 function applyMode(mode){
   const move=mode==='move',nmpz=mode==='nmpz';
   pano.setOptions({linksControl:move,clickToGo:move,keyboardShortcuts:!nmpz,scrollwheel:!nmpz});
   $('lock').style.display=nmpz?'block':'none';
-  $('tools').hidden=nmpz;$('undo').hidden=$('back').hidden=!move;
 }
 async function findPano(){
   const opt={radius:8000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR};
@@ -281,99 +454,148 @@ async function findPano(){
     try{const {data}=await sv.getPanorama({...opt,location:rand()});const p=data.location.latLng;
       if(inJapan(p.lat(),p.lng()))return{pano:data.location.pano,lat:p.lat(),lng:p.lng(),desc:data.location.description||'',heading:Math.round(Math.random()*360)}}catch(e){}
   }
-  throw new Error('風景が見つかりませんでした');
+  throw new Error('風景が見つかりませんでした。もう一度試してください。');
 }
 function clearMarks(){marks.forEach(m=>m.setMap(null));marks=[];guessMarker.setMap(null)}
 function dot(pos,color,label,scale=8){marks.push(new google.maps.Marker({map:gmap,position:pos,label:label?{text:label,color:'#fff',fontWeight:'800',fontSize:'11px'}:undefined,icon:{path:google.maps.SymbolPath.CIRCLE,scale,fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:3}}))}
 function dash(a,b){marks.push(new google.maps.Polyline({map:gmap,path:[a,b],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#1b2a2a',scale:3},offset:'0',repeat:'14px'}]}))}
+const LL=o=>({lat:o.lat,lng:o.lng});
 
-// ---------- ロビーと部屋 ----------
-let code=null,room=null,unsub=null,myPin=null,shownRound=-1,shownStatus='',tId=0,hostBusy=false;
-$('name').value=store.get('jp-name')||'';
-if(wantRoom)$('joinCode').value=wantRoom;
-function lobby(){show('lobby');$('enter').hidden=false;$('roomView').hidden=true;
-  if(wantRoom&&$('name').value.trim())joinRoom(wantRoom)}
-const myName=()=>{const n=$('name').value.trim();if(!n){$('lobbyErr').textContent='名前を入れてください。';return null}store.set('jp-name',n);return n};
-$('create').onclick=async()=>{
-  const n=myName();if(!n)return;
+// ---------- 部屋 ----------
+let code=null,room=null,unsub=null,myPin=null,shownRound=-1,shownStatus='',shownGame='',tId=0,hostBusy=false,prefetching=-1,hostMsg='',timerEnd=-1;
+const awarded={},profs={},profSubs={};
+const roomRef=(p='')=>ref(db,`rooms/${code}${p?'/'+p:''}`);
+const gm=()=>room?.gm||'classic';
+const isDuel=()=>gm()!=='classic';
+
+async function newRoom(solo){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;
   for(let i=0;i<10;i++){c=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');if(!(await get(ref(db,`rooms/${c}/status`))).exists())break}
-  await set(ref(db,`rooms/${c}`),{status:'lobby',created:serverTimestamp(),settings:{mode:'move',time:120},round:0});
-  joinRoom(c);
-};
-$('join').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length!==4){$('lobbyErr').textContent='4文字の部屋コードを入れてください。';return}joinRoom(c)};
+  await set(ref(db,`rooms/${c}`),{status:'lobby',created:serverTimestamp(),gm:'classic',solo:!!solo,settings:{mode:'move',time:solo?0:120},round:0});
+  return c;
+}
+$('solo').onclick=async()=>{$('homeErr').textContent='';loadingMsg('準備しています…');try{joinRoom(await newRoom(true))}catch(e){goHome();$('homeErr').textContent='部屋を作れませんでした。'}};
+$('create').onclick=async()=>{$('homeErr').textContent='';try{joinRoom(await newRoom(false))}catch(e){$('homeErr').textContent='部屋を作れませんでした。'}};
+$('join').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length!==4){$('homeErr').textContent='4文字の部屋コードを入れてください。';return}joinRoom(c)};
 async function joinRoom(c){
-  const n=myName();if(!n)return;
-  if(!(await get(ref(db,`rooms/${c}/status`))).exists()){$('lobbyErr').textContent='その部屋は見つかりません。';return}
-  $('lobbyErr').textContent='';code=c;wantRoom='';
-  const me=ref(db,`rooms/${c}/players/${uid}`);
-  const prev=(await get(me)).val();
-  await update(me,{name:n,online:true,joined:prev?.joined??serverTimestamp()});
+  if(!(await get(ref(db,`rooms/${c}/status`))).exists()){goHome();$('homeErr').textContent='その部屋は見つかりません。';return}
+  $('homeErr').textContent='';code=c;shownStatus='';shownRound=-1;shownGame='';hostMsg='';
+  const me=ref(db,`rooms/${c}/players/${uid}`),prev=(await get(me)).val();
+  await update(me,{name:prof?.name||'?',online:true,joined:prev?.joined??serverTimestamp()});
   onDisconnect(ref(db,`rooms/${c}/players/${uid}/online`)).set(false);
   if(unsub)unsub();
-  unsub=onValue(ref(db,`rooms/${c}`),s=>{room=s.val();if(room)render()});
+  unsub=onValue(ref(db,`rooms/${c}`),s=>{if(code!==c)return;room=s.val();if(room)render();else{leaveLocal();goHome()}});
 }
-onValue(ref(db,'.info/connected'),s=>{if(s.val()&&code&&uid){update(ref(db,`rooms/${code}/players/${uid}`),{online:true});onDisconnect(ref(db,`rooms/${code}/players/${uid}/online`)).set(false)}});
-$('leave').onclick=async()=>{if(unsub)unsub();unsub=null;await update(ref(db,`rooms/${code}/players/${uid}`),{online:false});code=null;room=null;lobby()};
+onValue(ref(db,'.info/connected'),s=>{if(s.val()&&code&&uid){update(roomRef(`players/${uid}`),{online:true});onDisconnect(roomRef(`players/${uid}/online`)).set(false)}});
+function leaveLocal(){if(unsub)unsub();unsub=null;code=null;room=null;clearInterval(tId)}
+async function leaveRoom(){
+  if(!code)return;const c=code,solo=room?.solo;leaveLocal();
+  try{if(solo)await remove(ref(db,`rooms/${c}`));else await update(ref(db,`rooms/${c}/players/${uid}`),{online:false})}catch(e){}
+}
+$('leave').onclick=async()=>{await leaveRoom();goHome()};
 $('invite').onclick=async()=>{
   const url=`${location.origin}${location.pathname}#p=${encodeURIComponent(pass)}&r=${code}`;
   $('inviteTxt').textContent=url;
   try{await navigator.clipboard.writeText(url);$('invite').textContent='コピーしました'}catch(e){$('invite').textContent='下のURLを送ってください'}
   setTimeout(()=>$('invite').textContent='招待URLをコピー',2500);
 };
-for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>isHost()&&update(ref(db,`rooms/${code}/settings`),{mode:r.value});
-$('time').onchange=()=>isHost()&&update(ref(db,`rooms/${code}/settings`),{time:+$('time').value});
+for(const r of document.querySelectorAll('input[name=gm]'))r.onchange=()=>{if(isHost()){hostMsg='';update(roomRef(),{gm:r.value})}};
+for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>isHost()&&update(roomRef('settings'),{mode:r.value});
+$('time').onchange=()=>isHost()&&update(roomRef('settings'),{time:+$('time').value});
+$('toA').onclick=()=>update(roomRef(`players/${uid}`),{team:'A'});
+$('toB').onclick=()=>update(roomRef(`players/${uid}`),{team:'B'});
 
-// 参加者（入った順）・ホスト＝オンラインの中で最初に入った人
-const players=()=>Object.entries(room.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.joined||0)-(b.joined||0));
-const colorOf=id=>COLORS[Math.max(0,players().findIndex(p=>p.id===id))%COLORS.length];
+// 参加者
+const players=()=>Object.entries(room?.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.joined||0)-(b.joined||0));
 const hostId=()=>players().find(p=>p.online)?.id;
-const isHost=()=>room&&hostId()===uid;
-const guesses=r=>room.guesses?.[r]||{};
+const isHost=()=>!!room&&hostId()===uid;
+const guesses=r=>room?.guesses?.[r]||{};
+const pOf=id=>profs[id]||room?.players?.[id]||{name:'?'};
+const nameOf=id=>pOf(id).name||'?';
+const teamOf=id=>room?.players?.[id]?.team;
+const colorOf=id=>{if(isDuel()&&TEAM[teamOf(id)])return TEAM[teamOf(id)].color;const i=players().findIndex(p=>p.id===id);return COLORS[Math.max(0,i)%COLORS.length]};
+const label=t=>{if(gm()==='duel'){const p=players().find(p=>p.team===t);return p?nameOf(p.id):TEAM[t].name}return TEAM[t].name};
+const fighters=()=>players().filter(p=>p.team==='A'||p.team==='B');
+const canGuess=()=>room?.status==='play'&&!guesses(room.round)[uid]&&(!isDuel()||!!TEAM[teamOf(uid)]);
 const totals=()=>{const t={};for(const p of players())t[p.id]=0;for(let r=0;r<=room.round;r++)for(const [id,g] of Object.entries(guesses(r)))t[id]=(t[id]||0)+(g.pts||0);return t};
-const canGuess=()=>room?.status==='play'&&!guesses(room.round)[uid];
+function watchProfiles(){for(const p of players())if(!profSubs[p.id])profSubs[p.id]=onValue(ref(db,`profiles/${p.id}`),s=>{profs[p.id]=s.val();if(room&&p.id!==uid)render()})}
 
 // ---------- 画面の切り替え ----------
-function playUI(on){for(const id of['hud','compass','mapBtn'])$(id).hidden=!on;$('tools').hidden=!on||room?.settings?.mode==='nmpz';$('gbox').hidden=!on&&!['result','final'].includes(room?.status)}
+function hideGame(){for(const id of['hud','compass','mapBtn','tools','duel','wait','panel','gbox'])$(id).hidden=true}
+function playUI(){
+  for(const id of['hud','compass','mapBtn'])$(id).hidden=false;
+  const m=room.settings?.mode||'move';
+  $('tools').hidden=m==='nmpz';$('undo').hidden=$('back').hidden=m!=='move';
+  $('duel').hidden=!isDuel();$('scoreBox').hidden=isDuel();
+}
 function render(){
-  const st=room.status,r=room.round;
-  if(st==='lobby'){renderLobby();shownStatus=st;return}
-  if(st==='loading'){playUI(false);loadingMsg('お題を準備しています…');shownStatus=st;return}
-  show(null);
-  if(st==='play'){
-    if(shownStatus!=='play'||shownRound!==r)startRound();
-    renderPlay();
-  }else if(st==='result'){
-    if(shownStatus!=='result'||shownRound!==r)showResult();
-    else renderResultPanel();
-  }else if(st==='final'){
-    if(shownStatus!=='final')showFinal();else renderFinalPanel();
+  watchProfiles();
+  const st=room.status,r=room.round,g=room.gameId||'';
+  if(st==='lobby'){
+    hideGame();
+    if(room.solo){if(isHost()&&!hostBusy)startGame();else loadingMsg('準備しています…')}
+    else renderLobby();
+    shownStatus=st;return;
   }
-  shownStatus=st;shownRound=r;
+  if(st==='loading'){hideGame();loadingMsg('お題を準備しています…');shownStatus=st;return}
+  show(null);
+  const fresh=shownGame!==g;
+  if(st==='play'){if(fresh||shownStatus!=='play'||shownRound!==r)startRound();renderPlay()}
+  else if(st==='result'){if(fresh||shownStatus!=='result'||shownRound!==r)showResult();else renderResultPanel()}
+  else if(st==='final'){if(fresh||shownStatus!=='final')showFinal();else renderFinalPanel()}
+  shownStatus=st;shownRound=r;shownGame=g;
+}
+function li(p){
+  const pr=pOf(p.id);
+  return `<li class="${p.online?'':'off'}">${avatar(pr,'',colorOf(p.id))}<span>${esc(pr.name)}<span class="lv">Lv${lvOf(pr.xp)}</span>${p.id===hostId()?' ・ホスト':''}${p.id===uid?' ・あなた':''}${p.online?'':' ・離席中'}</span></li>`;
 }
 function renderLobby(){
-  clearInterval(tId);playUI(false);$('panel').hidden=true;$('wait').hidden=true;$('gbox').hidden=true;
-  show('lobby');$('enter').hidden=true;$('roomView').hidden=false;$('codeTxt').textContent=code;
-  const h=hostId();
-  $('plist').innerHTML=players().map(p=>`<li class="${p.online?'':'off'}"><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}${p.id===h?'（ホスト）':''}${p.id===uid?'（あなた）':''}${p.online?'':'・離席中'}</li>`).join('');
+  show('lobby');$('codeTxt').textContent=code;
+  const host=isHost(),m=gm(),on=players().filter(p=>p.online);
+  for(const x of document.querySelectorAll('input[name=gm]'))x.checked=x.value===m;
   const s=room.settings||{};
   for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===(s.mode||'move');
   $('time').value=String(s.time??120);
-  const host=isHost();
-  $('modeSeg').classList.toggle('off',!host);$('time').disabled=!host;
-  $('start').hidden=!host;$('hostNote').textContent=host?'全員そろったら始めてください':'ホストが始めるのを待っています…';
+  for(const id of['gmSeg','modeSeg'])$(id).classList.toggle('off',!host);$('time').disabled=!host;
+  $('timeLab').textContent=m==='classic'?'制限時間（1ラウンド）':'制限時間（最初の予想が出るまで）';
+  $('gmNote').textContent=m==='duel'?'体力6000から。負けた側に「点差×勝った側の倍率」のダメージ。倍率は1から始まり、ラウンドに勝つたびに+0.5。誰かが予想したら残りは15秒。先に入った2人で対戦し、3人目からは観戦です。'
+    :m==='team'?'青と赤に分かれて対戦。チームでいちばん良い予想の点で戦います。体力・倍率・15秒のルールはデュエルと同じです。':'全員で同じ5か所に挑んで、合計点を競います。';
+  $('teamsBox').hidden=m!=='team';
+  if(m==='team'){
+    $('tA').innerHTML=on.filter(p=>p.team==='A').map(li).join('')||'<li class="off">まだいません</li>';
+    $('tB').innerHTML=on.filter(p=>p.team==='B').map(li).join('')||'<li class="off">まだいません</li>';
+    $('toA').disabled=teamOf(uid)==='A';$('toB').disabled=teamOf(uid)==='B';
+  }
+  $('plist').innerHTML=players().map(li).join('');
+  $('start').hidden=!host;
+  $('hostNote').textContent=hostMsg||(host?'全員そろったら始めてください':'ホストが始めるのを待っています…');
 }
-$('start').onclick=async()=>{
-  if(!isHost()||hostBusy)return;hostBusy=true;
+
+// ---------- ゲームの進行（ホストが担当） ----------
+async function startGame(){
+  if(!isHost()||hostBusy)return;hostBusy=true;hostMsg='';
   try{
-    await update(ref(db,`rooms/${code}`),{status:'loading'});
-    const locs=[];for(let i=0;i<ROUNDS;i++)locs.push(await findPano());
+    const m=gm(),on=players().filter(p=>p.online),upd={};
+    if(m==='duel'){
+      if(on.length<2)throw new Error('デュエルは2人以上で始めてください。');
+      for(const p of players())upd[`players/${p.id}/team`]=null;
+      upd[`players/${on[0].id}/team`]='A';upd[`players/${on[1].id}/team`]='B';
+    }else if(m==='team'){
+      let a=on.filter(p=>p.team==='A').length,b=on.filter(p=>p.team==='B').length;
+      for(const p of on)if(p.team!=='A'&&p.team!=='B'){const t=a<=b?'A':'B';upd[`players/${p.id}/team`]=t;t==='A'?a++:b++}
+      if(!a||!b)throw new Error('両チームに1人以上必要です。');
+    }
+    await update(roomRef(),{...upd,status:'loading'});
+    const n=m==='classic'?ROUNDS:2,locs=[];
+    for(let i=0;i<n;i++)locs.push(await findPano());
     const t=room.settings?.time||0;
-    await update(ref(db,`rooms/${code}`),{locs,round:0,guesses:null,status:'play',roundEnd:t?now()+t*1000+3000:0});
-  }catch(e){await update(ref(db,`rooms/${code}`),{status:'lobby'});alertLobby(e.message)}
+    await update(roomRef(),{locs,round:0,guesses:null,log:null,
+      hp:m==='classic'?null:{A:HP0,B:HP0},mult:m==='classic'?null:{A:1,B:1},
+      gameId:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,status:'play',roundEnd:t?now()+t*1000+3000:0,cut:0});
+  }catch(e){hostMsg=e.message;try{await update(roomRef(),{status:'lobby'})}catch(_){}}
   hostBusy=false;
-};
-function alertLobby(m){$('hostNote').textContent=m}
+}
+$('start').onclick=startGame;
 
 function startRound(){
   const L=room.locs[room.round];
@@ -383,16 +605,36 @@ function startRound(){
   pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(room.settings?.mode==='nmpz'?0.5:0);
   const g=$('gbox');g.hidden=false;g.classList.remove('full','open');
   google.maps.event.trigger(gmap,'resize');gmap.setCenter(JAPAN);gmap.setZoom(isMobile()?4:5);
-  playUI(true);setGo();startTimer();
+  playUI();setGo();timerEnd=-1;
+  // デュエルは次のお題を先に用意しておく
+  const nr=room.round+1;
+  if(isDuel()&&isHost()&&!room.locs[nr]&&prefetching!==nr){prefetching=nr;findPano().then(l=>set(roomRef(`locs/${nr}`),l)).catch(()=>{}).finally(()=>{if(prefetching===nr)prefetching=-1})}
+}
+function renderDuelBar(){
+  if(!isDuel())return;
+  const hp=room.hp||{A:HP0,B:HP0},mu=room.mult||{A:1,B:1};
+  const side=t=>{const ps=fighters().filter(p=>p.team===t);
+    const who=gm()==='duel'&&ps[0]?`${avatar(pOf(ps[0].id),'',TEAM[t].color)}<span>${esc(nameOf(ps[0].id))}</span>`:`<span>${TEAM[t].name}（${ps.length}人）</span>`;
+    return `<div class="side ${t}"><div class="who">${who}<span class="mult">×${mu[t]}</span></div><div class="hp"><i style="width:${Math.max(0,hp[t])/HP0*100}%"></i></div><div class="n">${fmt(hp[t])}</div></div>`};
+  $('duel').innerHTML=`${side('A')}<div class="vs">VS</div>${side('B')}`;
 }
 function renderPlay(){
-  const r=room.round,on=players().filter(p=>p.online),done=on.filter(p=>guesses(r)[p.id]).length;
-  $('rnd').textContent=`${r+1}/${ROUNDS}`;$('tot').textContent=fmt(totals()[uid]||0);
-  const mine=guesses(r)[uid];
-  $('wait').hidden=!mine&&done===0;
-  $('wait').textContent=mine?`ほかの人の予想を待っています（${done}/${on.length}）`:`${done}人が予想しました`;
-  setGo();
-  if(isHost()&&on.length&&done>=on.length)toResult();
+  const r=room.round,gs=guesses(r),act=(isDuel()?fighters():players()).filter(p=>p.online),done=act.filter(p=>gs[p.id]).length;
+  $('rnd').textContent=isDuel()?String(r+1):`${r+1}/${ROUNDS}`;$('tot').textContent=fmt(totals()[uid]||0);
+  renderDuelBar();
+  const mine=gs[uid],spect=isDuel()&&!TEAM[teamOf(uid)];
+  $('wait').hidden=!spect&&!mine&&done===0;
+  $('wait').textContent=spect?'観戦中です':mine?`ほかの人の予想を待っています（${done}/${act.length}）`:`${done}人が予想しました`;
+  $('go').hidden=spect;setGo();
+  if(isHost()){
+    if(act.length&&done>=act.length)toResult();
+    else if(done>0&&room.cut!==r+1){
+      // 最初の予想が出たら、残りの人は15秒
+      const end=now()+AFTER_FIRST*1000;
+      update(roomRef(),(!room.roundEnd||room.roundEnd>end)?{roundEnd:end,cut:r+1}:{cut:r+1});
+    }
+  }
+  if((room.roundEnd||0)!==timerEnd)startTimer();
 }
 function setGo(){
   const mine=room&&guesses(room.round)[uid];
@@ -400,11 +642,12 @@ function setGo(){
   $('go').textContent=mine?'予想しました':myPin?'予想する':'地図にピンを置く';
 }
 function startTimer(){
-  clearInterval(tId);const end=room.roundEnd||0;$('timer').hidden=!end;if(!end)return;
+  clearInterval(tId);const end=timerEnd=room.roundEnd||0;$('timer').hidden=!end;if(!end)return;
   const tick=()=>{
+    if(!room||room.status!=='play'){clearInterval(tId);return}
     const s=Math.max(0,Math.ceil((end-now())/1000));
     $('tleft').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('timer').classList.toggle('low',s<=10);
-    if(s<=0&&room.status==='play'){
+    if(s<=0){
       if(myPin&&canGuess())submit();
       if(isHost()&&now()>end+1500){clearInterval(tId);toResult()}
     }
@@ -413,63 +656,111 @@ function startTimer(){
 }
 async function submit(){
   if(!myPin||!canGuess())return;
-  const L=room.locs[room.round],d=km(myPin,{lat:L.lat,lng:L.lng});
-  await set(ref(db,`rooms/${code}/guesses/${room.round}/${uid}`),{lat:myPin.lat,lng:myPin.lng,d,pts:score(d)});
+  const L=room.locs[room.round],d=km(myPin,LL(L));
+  await set(roomRef(`guesses/${room.round}/${uid}`),{lat:myPin.lat,lng:myPin.lng,d,pts:score(d)});
   if(isMobile())$('gbox').classList.remove('open');
 }
-function toResult(){if(isHost()&&room.status==='play')update(ref(db,`rooms/${code}`),{status:'result'})}
+function toResult(){
+  if(!isHost()||room.status!=='play')return;
+  const upd={status:'result'};
+  if(isDuel()){
+    const r=room.round,gs=guesses(r),best={A:0,B:0},mu={...(room.mult||{A:1,B:1})},hp={...(room.hp||{A:HP0,B:HP0})};
+    for(const p of fighters())if(gs[p.id])best[p.team]=Math.max(best[p.team],gs[p.id].pts||0);
+    const win=best.A>best.B?'A':best.B>best.A?'B':'',lose=win==='A'?'B':win==='B'?'A':'';
+    let dmg=0;
+    if(win){dmg=Math.round((best[win]-best[lose])*mu[win]);hp[lose]=Math.max(0,hp[lose]-dmg);upd[`mult/${win}`]=mu[win]+0.5}
+    upd.hp=hp;upd[`log/${r}`]={A:best.A,B:best.B,win,dmg,m:win?mu[win]:1};
+  }
+  update(roomRef(),upd);
+}
 
 function showResult(){
-  clearInterval(tId);playUI(false);$('wait').hidden=true;
-  const l=room.locs[room.round],L={lat:l.lat,lng:l.lng},g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
+  clearInterval(tId);
+  for(const id of['hud','compass','mapBtn','tools','wait'])$(id).hidden=true;
+  $('duel').hidden=!isDuel();renderDuelBar();
+  const L=LL(room.locs[room.round]),g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   clearMarks();
   setTimeout(()=>{
     google.maps.event.trigger(gmap,'resize');
     const b=new google.maps.LatLngBounds();b.extend(L);
-    for(const [id,g] of Object.entries(guesses(room.round))){const x={lat:g.lat,lng:g.lng};dash(x,L);dot(x,colorOf(id));b.extend(x)}
+    for(const [id,x] of Object.entries(guesses(room.round))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}
     dot(L,'#1e7a4d','',10);
-    if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:60,left:40,right:40,bottom:Math.round(innerHeight*.45)});else{gmap.setCenter(L);gmap.setZoom(8)}
+    if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?140:90):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
   },60);
   renderResultPanel();
 }
-function nameOf(id){return room.players?.[id]?.name||'?'}
+function hpRow(){
+  const hp=room.hp||{A:HP0,B:HP0};
+  return `<div class="hpRow">${['A','B'].map(t=>`<div><div class="lbl"><span style="color:${TEAM[t].color};font-weight:800">${esc(label(t))}</span><span>${fmt(hp[t])}</span></div><div class="hp ${t}"><i style="width:${hp[t]/HP0*100}%"></i></div></div>`).join('')}</div>`;
+}
+const isOver=()=>isDuel()?((room.hp?.A??1)<=0||(room.hp?.B??1)<=0||room.round+1>=DUEL_MAX_ROUNDS):room.round+1>=ROUNDS;
 function renderResultPanel(){
-  const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals(),last=r+1>=ROUNDS;
-  const rows=players().map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
-  $('panel').innerHTML=`
-    <div class="num">${me?fmt(me.pts)+' 点':'予想なし'}</div>
-    <div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>
-    ${L.desc?`<div class="place">正解：${esc(L.desc)}</div>`:''}
-    <table>${rows.map(({p,g})=>`<tr><td><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}</td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td><td class="r">計 ${fmt(tot[p.id]||0)}</td></tr>`).join('')}</table>
-    ${isHost()?`<button class="go" id="next">${last?'最終結果を見る':'次のラウンドへ'}</button>`:`<div class="place" style="margin-top:10px">ホストが次へ進むのを待っています…</div>`}`;
+  const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals();
+  const rows=(isDuel()?fighters():players()).map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
+  const table=`<table>${rows.map(({p,g})=>`<tr><td><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td>${isDuel()?'':`<td class="r">計 ${fmt(tot[p.id])}</td>`}</tr>`).join('')}</table>`;
+  let head;
+  if(isDuel()){
+    const lg=room.log?.[r]||{};
+    head=`<div class="dmg">${lg.win?`<span style="color:${TEAM[lg.win].color}">${esc(label(lg.win))}</span> の勝ち！ ${esc(label(lg.win==='A'?'B':'A'))} に <span style="color:var(--acc)">${fmt(lg.dmg)}</span> ダメージ（×${lg.m}）`:'同点：ダメージなし'}</div>
+      <div class="place">${esc(label('A'))} ${fmt(lg.A)} 点 ／ ${esc(label('B'))} ${fmt(lg.B)} 点</div>${hpRow()}`;
+  }else head=`<div class="num">${me?fmt(me.pts)+' 点':'予想なし'}</div><div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>`;
+  $('panel').innerHTML=`${head}${L.desc?`<div class="place">正解：${esc(L.desc)}</div>`:''}${table}
+    ${isHost()?`<button class="go" id="next">${isOver()?'最終結果を見る':'次のラウンドへ'}</button>`:`<div class="place" style="margin-top:10px">ホストが次へ進むのを待っています…</div>`}`;
   $('panel').hidden=false;
   if($('next'))$('next').onclick=next;
 }
-function next(){
-  if(!isHost()||room.status!=='result')return;
-  if(room.round+1<ROUNDS){const t=room.settings?.time||0;update(ref(db,`rooms/${code}`),{round:room.round+1,status:'play',roundEnd:t?now()+t*1000+2000:0})}
-  else update(ref(db,`rooms/${code}`),{status:'final'});
+async function next(){
+  if(!isHost()||room.status!=='result'||hostBusy)return;
+  if(isOver()){update(roomRef(),{status:'final'});return}
+  const r=room.round,t=room.settings?.time||0;
+  hostBusy=true;
+  try{
+    if(!room.locs[r+1]){if($('next')){$('next').disabled=true;$('next').textContent='お題を準備しています…'}await set(roomRef(`locs/${r+1}`),await findPano())}
+    await update(roomRef(),{round:r+1,status:'play',roundEnd:t?now()+t*1000+2000:0,cut:0});
+  }catch(e){if($('next')){$('next').disabled=false;$('next').textContent='もう一度試す'}}
+  hostBusy=false;
 }
+function winnerTeam(){const h=room.hp||{};return h.A===h.B?'':h.A>h.B?'A':'B'}
 function showFinal(){
-  clearInterval(tId);playUI(false);$('wait').hidden=true;clearMarks();
-  const g=$('gbox');g.hidden=false;g.classList.add('full');
+  clearInterval(tId);
+  for(const id of['hud','compass','mapBtn','tools','wait','duel'])$(id).hidden=true;
+  clearMarks();
+  const g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   const b=new google.maps.LatLngBounds();
-  room.locs.forEach((l,r)=>{const L={lat:l.lat,lng:l.lng};for(const [id,g] of Object.entries(guesses(r))){const x={lat:g.lat,lng:g.lng};dash(x,L);dot(x,colorOf(id));b.extend(x)}dot(L,'#1e7a4d',String(r+1),11);b.extend(L)});
-  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.5)})},60);
-  renderFinalPanel();
+  (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}dot(L,'#1e7a4d',String(r+1),11);b.extend(L)});
+  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.55)})},60);
+  award();renderFinalPanel();
+}
+// 経験値（各自が自分の分だけ記録する）
+function award(){
+  const gid=room.gameId;if(!gid||awarded[gid]||!prof||prof.lastGame===gid||!room.players?.[uid])return;
+  const tot=totals(),mine=tot[uid]||0;let gain=100+Math.round(mine/10),won=false;
+  if(isDuel()){if(!TEAM[teamOf(uid)])return;won=winnerTeam()===teamOf(uid);if(won)gain+=500}
+  else{const played=players().filter(p=>(tot[p.id]||0)>0||p.id===uid);
+    if(played.length>1&&played.every(p=>(tot[p.id]||0)<=mine)){won=true;gain+=200}}
+  awarded[gid]=gain;
+  update(ref(db,`profiles/${uid}`),{xp:(prof.xp||0)+gain,games:(prof.games||0)+1,wins:(prof.wins||0)+(won?1:0),best:isDuel()?(prof.best||0):Math.max(prof.best||0,mine),lastGame:gid}).catch(()=>{});
 }
 function renderFinalPanel(){
-  const tot=totals(),rows=players().sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
-  const mine=tot[uid]||0;
-  let best=+(store.get('jp-sv-best')||0);if(mine>best){store.set('jp-sv-best',mine);best=mine}
-  $('panel').innerHTML=`
-    <div class="num">${esc(rows[0]?.name)} の勝ち！</div>
-    <div class="place">あなた ${fmt(mine)} 点 ・ 自己ベスト ${fmt(best)} ・ 満点 ${fmt(MAX*ROUNDS)}</div>
-    <table>${rows.map((p,i)=>`<tr><td>${i+1}位 <span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}</td><td class="r"><b>${fmt(tot[p.id]||0)}</b> 点</td></tr>`).join('')}</table>
-    ${isHost()?`<button class="go" id="again">もう一度あそぶ</button><br><button id="toLobby" style="background:none;color:var(--mute);min-height:36px">ルールを変える</button>`:`<div class="place" style="margin-top:10px">ホストの操作を待っています…</div>`}`;
+  const tot=totals(),gain=awarded[room.gameId];
+  let head,table;
+  if(isDuel()){
+    const w=winnerTeam();
+    head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' の勝ち！':'引き分け'}</div>${hpRow()}`;
+    const lg=room.log||{};
+    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>ラウンド${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
+  }else{
+    const rows=players().filter(p=>p.online||tot[p.id]).sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
+    head=room.solo?`<div class="num">${fmt(tot[uid])} 点</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} の勝ち！</div>`;
+    table=room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}位 ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> 点</td></tr>`).join('')}</table>`;
+  }
+  $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP ・ レベル ${lvOf(prof?.xp)}</div>`:''}${table}
+    ${isHost()?`<button class="go" id="again">もう一度あそぶ</button><br>${room.solo?'':'<button class="link" id="toLobby">ルールを変える</button>'}`:'<div class="place" style="margin-top:10px">ホストの操作を待っています…</div>'}
+    <br><button class="link" id="toHome">ホームに戻る</button>`;
   $('panel').hidden=false;
-  if($('again'))$('again').onclick=()=>$('start').onclick();
-  if($('toLobby'))$('toLobby').onclick=()=>update(ref(db,`rooms/${code}`),{status:'lobby',guesses:null});
+  if($('again'))$('again').onclick=startGame;
+  if($('toLobby'))$('toLobby').onclick=()=>update(roomRef(),{status:'lobby',guesses:null,log:null});
+  $('toHome').onclick=async()=>{await leaveRoom();goHome()};
 }
 
 // ---------- 操作 ----------
