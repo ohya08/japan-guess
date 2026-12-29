@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本どこあて オンライン</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#ff5a3c;--ok:#1e7a4d;--panel:rgba(18,28,28,.82);--ink:#1b2a2a;--paper:#fbf7ee;--line:#e3dccb;--mute:#5b6b69}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:#111}
+button{font:inherit;min-height:44px;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.go{background:var(--acc);color:#fff;font-weight:800;font-size:17px}
+.sub2{background:#fff;border:2px solid #d8ceb6;color:var(--ink)}
+#pano{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh}
+#lock{position:fixed;inset:0;z-index:1;display:none}
+#hud{position:fixed;top:10px;right:10px;z-index:3;display:flex;background:var(--panel);color:#fff;border-radius:12px;overflow:hidden;font-size:12px}
+#hud div{padding:6px 14px;text-align:center;border-left:1px solid rgba(255,255,255,.15)}
+#hud div:first-child{border:0}
+#hud b{display:block;font-size:18px;line-height:1.2}
+#timer.low b{color:#ff8a73}
+#compass{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+#needle{width:44px;height:44px}
+#tools{position:fixed;left:10px;bottom:24px;z-index:3;display:grid;gap:8px}
+#tools button{width:48px;height:48px;padding:0;background:var(--panel);color:#fff;font-size:20px;display:grid;place-items:center}
+#tools button[hidden]{display:none}
+#tools button svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#wait{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
+#gbox{position:fixed;right:16px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:6px;width:var(--w0);transition:width .15s}
+#gbox:hover,#gbox.pin{width:var(--w1)}
+#gbox .mapwrap{height:var(--h0);border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.45);transition:height .15s;opacity:.75}
+#gbox:hover .mapwrap,#gbox.pin .mapwrap{height:var(--h1);opacity:1}
+#gctl{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+#gbox:hover #gctl,#gbox.pin #gctl{opacity:1}
+#gctl button{min-height:30px;width:34px;padding:0;background:var(--panel);color:#fff;font-size:14px}
+#gctl button.on{background:var(--acc)}
+#gmap{width:100%;height:100%}
+#gbox .go{width:100%}
+#mapBtn,#closeMap{display:none}
+@media(max-width:700px){
+  #gbox{left:0;right:0;bottom:0;top:0;width:auto!important;transform:translateY(105%);transition:transform .25s;background:#000;gap:0}
+  #gbox.open{transform:none}
+  #gbox .mapwrap{flex:1;height:auto!important;border-radius:0;opacity:1}
+  #gctl{display:none}
+  #gbox .go{border-radius:0;min-height:56px}
+  #closeMap{display:block;border-radius:0;background:#222;color:#fff}
+  #mapBtn{display:grid;place-items:center;position:fixed;right:16px;bottom:24px;z-index:3;width:64px;height:64px;border-radius:50%;padding:0;background:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  #mapBtn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2}
+  #hud{font-size:11px}#hud div{padding:4px 10px}#hud b{font-size:15px}
+  #compass{left:10px;top:10px;transform:none;width:48px;height:48px}#needle{width:38px;height:38px}
+  #wait{top:64px;font-size:13px}
+}
+#gbox.full{inset:0!important;width:auto!important;transform:none!important;gap:0}
+#gbox.full .mapwrap{flex:1;height:auto!important;border-radius:0;opacity:1}
+#gbox.full #gctl,#gbox.full .go,#gbox.full #closeMap{display:none}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);padding:14px 16px 18px;text-align:center;box-shadow:0 -6px 20px rgba(0,0,0,.25);max-height:55vh;overflow:auto}
+#panel .num{font-size:32px;font-weight:800;color:var(--acc);line-height:1.1}
+#panel .meter{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px auto;max-width:520px}
+#panel .meter i{display:block;height:100%;background:var(--acc)}
+#panel .place{font-size:13px;color:var(--mute)}
+#panel .go{min-width:220px;margin-top:10px}
+table{margin:8px auto 0;border-collapse:collapse;font-size:14px;max-width:560px;width:100%}
+td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.r{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.dlg{position:fixed;inset:0;z-index:9;background:#18302f;display:grid;place-items:center;padding:16px;overflow:auto}
+.box{background:var(--paper);border-radius:16px;padding:22px;width:min(480px,100%)}
+.box h2{margin:0 0 6px;font-size:30px;line-height:1.1}
+.box h3{margin:14px 0 4px;font-size:16px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border:2px solid #d8ceb6;border-radius:10px;margin:4px 0 10px;background:#fff}
+.lab{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}
+.seg label{display:block;text-align:center;border:2px solid #d8ceb6;border-radius:10px;padding:8px 4px;font-size:13px;cursor:pointer;background:#fff}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--acc);color:var(--acc);font-weight:800}
+.seg.off{pointer-events:none;opacity:.6}
+.err{color:#c0392b;font-size:14px;min-height:1em}
+.code{font-size:40px;font-weight:800;letter-spacing:.15em;text-align:center;color:var(--acc);line-height:1.1}
+.plist{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
+.plist li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px}
+.plist .off{color:var(--mute)}
+.keys{font-size:12px;color:var(--mute);margin-top:10px}
+#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;color:#fff;font-size:18px;background:#111;text-align:center;padding:16px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<div id="lock"></div>
+
+<div id="hud" hidden>
+  <div>ラウンド<b id="rnd">1/5</b></div>
+  <div>スコア<b id="tot">0</b></div>
+  <div id="timer" hidden>残り<b id="tleft">0:00</b></div>
+</div>
+<div id="compass" hidden><svg id="needle" viewBox="0 0 44 44"><polygon points="22,3 27,22 17,22" fill="#ff5a3c"/><polygon points="22,41 27,22 17,22" fill="#fff"/></svg></div>
+<div id="wait" hidden></div>
+<div id="tools" hidden>
+  <button id="zin" title="ズームイン">＋</button>
+  <button id="zout" title="ズームアウト">－</button>
+  <button id="undo" title="ひとつ戻る（Z）"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button id="back" title="スタート地点に戻る（R）"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+</div>
+<button id="mapBtn" hidden title="地図を開く"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button>
+<div id="gbox" hidden>
+  <div id="gctl"><button id="gbig" title="地図を大きく">⤢</button><button id="gsmall" title="地図を小さく">⤡</button><button id="gpin" title="広げたままにする">📌</button></div>
+  <button id="closeMap">風景に戻る</button>
+  <div class="mapwrap"><div id="gmap"></div></div>
+  <button class="go" id="go" disabled>地図にピンを置く</button>
+</div>
+<div id="panel" hidden></div>
+
+<!-- 入口：合言葉 -->
+<div class="dlg" id="gate" hidden><div class="box">
+  <h2>日本どこあて</h2>
+  <p>招待された人だけが遊べます。合言葉を入れてください。</p>
+  <form id="passForm">
+    <input id="pass" type="text" autocomplete="off" placeholder="合言葉">
+    <div class="err" id="passErr"></div>
+    <button class="go" style="width:100%">入る</button>
+  </form>
+</div></div>
+
+<!-- ロビー -->
+<div class="dlg" id="lobby" hidden><div class="box">
+  <h2>日本どこあて</h2>
+  <div id="enter">
+    <div class="lab">あなたの名前</div>
+    <input id="name" maxlength="12" autocomplete="nickname" placeholder="なまえ">
+    <button class="go" id="create" style="width:100%">部屋を作る</button>
+    <h3>部屋に入る</h3>
+    <div class="row"><input id="joinCode" maxlength="4" autocapitalize="characters" placeholder="部屋コード"><button class="sub2" id="join" style="flex:none;margin:4px 0 10px">入る</button></div>
+    <div class="err" id="lobbyErr"></div>
+  </div>
+  <div id="roomView" hidden>
+    <div class="lab" style="text-align:center">部屋コード</div>
+    <div class="code" id="codeTxt"></div>
+    <button class="sub2" id="invite" style="width:100%;margin:8px 0">招待URLをコピー</button>
+    <div class="lab" id="inviteTxt" style="word-break:break-all"></div>
+    <h3>参加者</h3>
+    <ul class="plist" id="plist"></ul>
+    <div class="lab">ルール</div>
+    <div class="seg" id="modeSeg">
+      <label><input type="radio" name="mode" value="move" checked>移動あり</label>
+      <label><input type="radio" name="mode" value="nomove">移動なし</label>
+      <label><input type="radio" name="mode" value="nmpz">見回しも<br>ズームもなし</label>
+    </div>
+    <div class="lab">制限時間（1ラウンド）</div>
+    <select id="time"><option value="0">なし</option><option value="60">1分</option><option value="120" selected>2分</option><option value="180">3分</option><option value="300">5分</option></select>
+    <button class="go" id="start" style="width:100%">ゲームを始める</button>
+    <div class="lab" id="hostNote" style="text-align:center;margin-top:8px"></div>
+    <button id="leave" style="background:none;color:var(--mute);width:100%;min-height:36px;margin-top:4px">部屋を出る</button>
+  </div>
+  <div class="keys">操作：矢印キーで移動・見回し ／ スペースで予想を確定・次へ ／ R スタート地点 ／ Z ひとつ戻る</div>
+</div></div>
+
+<div id="loading">読み込んでいます…</div>
+
+<script type="module">
+// ===== ここに Firebase の設定を貼り付ける（ページに書いても問題ない情報です） =====
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA-42LjdbBRo1M2Il9uzl98KuidkCUG-d4",
+  authDomain: "japan-guess-online.firebaseapp.com",
+  databaseURL: "https://japan-guess-online-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "japan-guess-online",
+  storageBucket: "japan-guess-online.firebasestorage.app",
+  messagingSenderId: "852291032714",
+  appId: "1:852291032714:web:6f41a64d9563952f0cbf73"
+};
+// ===================================================================================
+
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getDatabase,ref,set,get,update,onValue,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const ROUNDS=5,MAX=5000,JAPAN={lat:36.5,lng:137.5};
+const COLORS=['#ff5a3c','#2f6fdf','#e0a800','#9b4dd6','#e64a9b','#14a3a3','#7a5c3c','#5a6b7a'];
+const AREAS=[
+ [41.4,45.4,139.8,145.5,3],[37.0,41.5,139.5,141.9,3],[34.6,37.9,136.7,140.9,4],
+ [33.5,36.3,134.2,136.9,3],[34.0,35.6,130.9,134.4,2],[32.8,34.4,132.4,134.8,1.5],
+ [31.0,34.0,129.7,132.0,2.5],[26.0,26.9,127.6,128.3,0.5]
+];
+const SIZES=[[240,170,360,260],[320,230,520,380],[420,300,720,520],[560,400,960,640]];
+const $=i=>document.getElementById(i);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const dist=d=>d<1?`${fmt(d*1000)} m`:d<10?`${d.toFixed(1)} km`:`${fmt(d)} km`;
+const score=d=>d<0.05?MAX:Math.round(MAX*Math.exp(-d/200));
+const isMobile=()=>matchMedia('(max-width:700px)').matches;
+function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const show=id=>{for(const x of['gate','lobby','loading'])$(x).hidden=x!==id};
+const loadingMsg=m=>{$('loading').textContent=m;show('loading')};
+
+// ---------- 招待リンクの読み取り（# の後ろはサーバーに送られない） ----------
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get('p'))store.set('jp-pass',hp.get('p'));
+let wantRoom=(hp.get('r')||'').toUpperCase();
+if(location.hash)history.replaceState(null,'',location.pathname);
+
+// ---------- Firebase ----------
+if(!FIREBASE_CONFIG.apiKey){loadingMsg('Firebase の設定がまだ貼り付けられていません。');throw new Error('no config')}
+const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getDatabase(app);
+let uid=null,pass=store.get('jp-pass'),offset=0;
+onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
+const now=()=>Date.now()+offset;
+
+onAuthStateChanged(auth,u=>{if(u){uid=u.uid;enter()}});
+signInAnonymously(auth).catch(()=>loadingMsg('接続できませんでした。時間をおいて開き直してください。'));
+
+async function enter(){
+  if(!pass){show('gate');return}
+  let k;
+  try{
+    await set(ref(db,`members/${uid}`),pass);
+    k=(await get(ref(db,'config/mapsKey'))).val();
+  }catch(e){
+    store.del('jp-pass');pass=null;$('passErr').textContent='合言葉がちがいます。';show('gate');return;
+  }
+  if(!k){loadingMsg('地図のキーが設定されていません。ホストに知らせてください。');return}
+  try{await loadMaps(k)}catch(e){loadingMsg('Google Maps を読み込めませんでした。');return}
+  initMaps();
+  lobby();
+}
+$('passForm').onsubmit=e=>{e.preventDefault();pass=$('pass').value.trim();if(!pass)return;store.set('jp-pass',pass);$('passErr').textContent='';loadingMsg('確認しています…');enter()};
+
+function loadMaps(k){
+  if(window.google?.maps)return Promise.resolve();
+  return new Promise((ok,ng)=>{
+    window.__mapsReady=ok;
+    window.gm_authFailure=()=>loadingMsg('地図のキーが使えません。ホストに知らせてください。');
+    const s=document.createElement('script');
+    s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(k)}&v=weekly&language=ja&region=JP&loading=async&callback=__mapsReady`;
+    s.async=true;s.onerror=ng;document.head.append(s);
+  });
+}
+
+// ---------- 地図・ストリートビュー ----------
+let sv,pano,gmap,guessMarker,marks=[],hist=[],undoing=false,startId=null,sizeIx=+(store.get('jp-sv-size')??1);
+function applySize(){
+  sizeIx=Math.max(0,Math.min(SIZES.length-1,sizeIx));const [a,b,c,d]=SIZES[sizeIx],g=$('gbox').style;
+  g.setProperty('--w0',a+'px');g.setProperty('--h0',b+'px');g.setProperty('--w1',`min(${c}px,calc(100vw - 32px))`);g.setProperty('--h1',`min(${d}px,calc(100vh - 140px))`);
+  store.set('jp-sv-size',sizeIx);
+}
+applySize();
+if(store.get('jp-sv-pin')==='1'){$('gbox').classList.add('pin');$('gpin').classList.add('on')}
+
+function initMaps(){
+  if(pano)return;
+  sv=new google.maps.StreetViewService();
+  pano=new google.maps.StreetViewPanorama($('pano'),{addressControl:false,showRoadLabels:false,fullscreenControl:false,zoomControl:false,panControl:false,motionTracking:false,motionTrackingControl:false,enableCloseButton:false});
+  pano.addListener('pov_changed',()=>{$('needle').style.transform=`rotate(${-pano.getPov().heading}deg)`});
+  pano.addListener('pano_changed',()=>{
+    const id=pano.getPano();
+    if(undoing){undoing=false;return}
+    if(hist[hist.length-1]!==id)hist.push(id);
+  });
+  gmap=new google.maps.Map($('gmap'),{center:JAPAN,zoom:5,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',draggableCursor:'crosshair',keyboardShortcuts:false});
+  guessMarker=new google.maps.Marker({map:null});
+  gmap.addListener('click',e=>{
+    if(!canGuess())return;
+    myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setMap(gmap);setGo();
+  });
+}
+function applyMode(mode){
+  const move=mode==='move',nmpz=mode==='nmpz';
+  pano.setOptions({linksControl:move,clickToGo:move,keyboardShortcuts:!nmpz,scrollwheel:!nmpz});
+  $('lock').style.display=nmpz?'block':'none';
+  $('tools').hidden=nmpz;$('undo').hidden=$('back').hidden=!move;
+}
+async function findPano(){
+  const opt={radius:8000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR};
+  if(google.maps.StreetViewSource.GOOGLE){delete opt.source;opt.sources=[google.maps.StreetViewSource.GOOGLE,google.maps.StreetViewSource.OUTDOOR]}
+  const inJapan=(la,ln)=>AREAS.some(a=>la>=a[0]&&la<=a[1]&&ln>=a[2]&&ln<=a[3]);
+  const rand=()=>{const t=AREAS.reduce((s,a)=>s+a[4],0);let x=Math.random()*t,a;for(a of AREAS){if((x-=a[4])<=0)break}return{lat:a[0]+Math.random()*(a[1]-a[0]),lng:a[2]+Math.random()*(a[3]-a[2])}};
+  for(let i=0;i<40;i++){
+    try{const {data}=await sv.getPanorama({...opt,location:rand()});const p=data.location.latLng;
+      if(inJapan(p.lat(),p.lng()))return{pano:data.location.pano,lat:p.lat(),lng:p.lng(),desc:data.location.description||'',heading:Math.round(Math.random()*360)}}catch(e){}
+  }
+  throw new Error('風景が見つかりませんでした');
+}
+function clearMarks(){marks.forEach(m=>m.setMap(null));marks=[];guessMarker.setMap(null)}
+function dot(pos,color,label,scale=8){marks.push(new google.maps.Marker({map:gmap,position:pos,label:label?{text:label,color:'#fff',fontWeight:'800',fontSize:'11px'}:undefined,icon:{path:google.maps.SymbolPath.CIRCLE,scale,fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:3}}))}
+function dash(a,b){marks.push(new google.maps.Polyline({map:gmap,path:[a,b],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#1b2a2a',scale:3},offset:'0',repeat:'14px'}]}))}
+
+// ---------- ロビーと部屋 ----------
+let code=null,room=null,unsub=null,myPin=null,shownRound=-1,shownStatus='',tId=0,hostBusy=false;
+$('name').value=store.get('jp-name')||'';
+if(wantRoom)$('joinCode').value=wantRoom;
+function lobby(){show('lobby');$('enter').hidden=false;$('roomView').hidden=true;
+  if(wantRoom&&$('name').value.trim())joinRoom(wantRoom)}
+const myName=()=>{const n=$('name').value.trim();if(!n){$('lobbyErr').textContent='名前を入れてください。';return null}store.set('jp-name',n);return n};
+$('create').onclick=async()=>{
+  const n=myName();if(!n)return;
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;
+  for(let i=0;i<10;i++){c=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');if(!(await get(ref(db,`rooms/${c}/status`))).exists())break}
+  await set(ref(db,`rooms/${c}`),{status:'lobby',created:serverTimestamp(),settings:{mode:'move',time:120},round:0});
+  joinRoom(c);
+};
+$('join').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(c.length!==4){$('lobbyErr').textContent='4文字の部屋コードを入れてください。';return}joinRoom(c)};
+async function joinRoom(c){
+  const n=myName();if(!n)return;
+  if(!(await get(ref(db,`rooms/${c}/status`))).exists()){$('lobbyErr').textContent='その部屋は見つかりません。';return}
+  $('lobbyErr').textContent='';code=c;wantRoom='';
+  const me=ref(db,`rooms/${c}/players/${uid}`);
+  const prev=(await get(me)).val();
+  await update(me,{name:n,online:true,joined:prev?.joined??serverTimestamp()});
+  onDisconnect(ref(db,`rooms/${c}/players/${uid}/online`)).set(false);
+  if(unsub)unsub();
+  unsub=onValue(ref(db,`rooms/${c}`),s=>{room=s.val();if(room)render()});
+}
+onValue(ref(db,'.info/connected'),s=>{if(s.val()&&code&&uid){update(ref(db,`rooms/${code}/players/${uid}`),{online:true});onDisconnect(ref(db,`rooms/${code}/players/${uid}/online`)).set(false)}});
+$('leave').onclick=async()=>{if(unsub)unsub();unsub=null;await update(ref(db,`rooms/${code}/players/${uid}`),{online:false});code=null;room=null;lobby()};
+$('invite').onclick=async()=>{
+  const url=`${location.origin}${location.pathname}#p=${encodeURIComponent(pass)}&r=${code}`;
+  $('inviteTxt').textContent=url;
+  try{await navigator.clipboard.writeText(url);$('invite').textContent='コピーしました'}catch(e){$('invite').textContent='下のURLを送ってください'}
+  setTimeout(()=>$('invite').textContent='招待URLをコピー',2500);
+};
+for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>isHost()&&update(ref(db,`rooms/${code}/settings`),{mode:r.value});
+$('time').onchange=()=>isHost()&&update(ref(db,`rooms/${code}/settings`),{time:+$('time').value});
+
+// 参加者（入った順）・ホスト＝オンラインの中で最初に入った人
+const players=()=>Object.entries(room.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.joined||0)-(b.joined||0));
+const colorOf=id=>COLORS[Math.max(0,players().findIndex(p=>p.id===id))%COLORS.length];
+const hostId=()=>players().find(p=>p.online)?.id;
+const isHost=()=>room&&hostId()===uid;
+const guesses=r=>room.guesses?.[r]||{};
+const totals=()=>{const t={};for(const p of players())t[p.id]=0;for(let r=0;r<=room.round;r++)for(const [id,g] of Object.entries(guesses(r)))t[id]=(t[id]||0)+(g.pts||0);return t};
+const canGuess=()=>room?.status==='play'&&!guesses(room.round)[uid];
+
+// ---------- 画面の切り替え ----------
+function playUI(on){for(const id of['hud','compass','mapBtn'])$(id).hidden=!on;$('tools').hidden=!on||room?.settings?.mode==='nmpz';$('gbox').hidden=!on&&!['result','final'].includes(room?.status)}
+function render(){
+  const st=room.status,r=room.round;
+  if(st==='lobby'){renderLobby();shownStatus=st;return}
+  if(st==='loading'){playUI(false);loadingMsg('お題を準備しています…');shownStatus=st;return}
+  show(null);
+  if(st==='play'){
+    if(shownStatus!=='play'||shownRound!==r)startRound();
+    renderPlay();
+  }else if(st==='result'){
+    if(shownStatus!=='result'||shownRound!==r)showResult();
+    else renderResultPanel();
+  }else if(st==='final'){
+    if(shownStatus!=='final')showFinal();else renderFinalPanel();
+  }
+  shownStatus=st;shownRound=r;
+}
+function renderLobby(){
+  clearInterval(tId);playUI(false);$('panel').hidden=true;$('wait').hidden=true;$('gbox').hidden=true;
+  show('lobby');$('enter').hidden=true;$('roomView').hidden=false;$('codeTxt').textContent=code;
+  const h=hostId();
+  $('plist').innerHTML=players().map(p=>`<li class="${p.online?'':'off'}"><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}${p.id===h?'（ホスト）':''}${p.id===uid?'（あなた）':''}${p.online?'':'・離席中'}</li>`).join('');
+  const s=room.settings||{};
+  for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===(s.mode||'move');
+  $('time').value=String(s.time??120);
+  const host=isHost();
+  $('modeSeg').classList.toggle('off',!host);$('time').disabled=!host;
+  $('start').hidden=!host;$('hostNote').textContent=host?'全員そろったら始めてください':'ホストが始めるのを待っています…';
+}
+$('start').onclick=async()=>{
+  if(!isHost()||hostBusy)return;hostBusy=true;
+  try{
+    await update(ref(db,`rooms/${code}`),{status:'loading'});
+    const locs=[];for(let i=0;i<ROUNDS;i++)locs.push(await findPano());
+    const t=room.settings?.time||0;
+    await update(ref(db,`rooms/${code}`),{locs,round:0,guesses:null,status:'play',roundEnd:t?now()+t*1000+3000:0});
+  }catch(e){await update(ref(db,`rooms/${code}`),{status:'lobby'});alertLobby(e.message)}
+  hostBusy=false;
+};
+function alertLobby(m){$('hostNote').textContent=m}
+
+function startRound(){
+  const L=room.locs[room.round];
+  clearMarks();myPin=null;$('panel').hidden=true;
+  applyMode(room.settings?.mode||'move');
+  startId=L.pano;hist=[];undoing=false;
+  pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(room.settings?.mode==='nmpz'?0.5:0);
+  const g=$('gbox');g.hidden=false;g.classList.remove('full','open');
+  google.maps.event.trigger(gmap,'resize');gmap.setCenter(JAPAN);gmap.setZoom(isMobile()?4:5);
+  playUI(true);setGo();startTimer();
+}
+function renderPlay(){
+  const r=room.round,on=players().filter(p=>p.online),done=on.filter(p=>guesses(r)[p.id]).length;
+  $('rnd').textContent=`${r+1}/${ROUNDS}`;$('tot').textContent=fmt(totals()[uid]||0);
+  const mine=guesses(r)[uid];
+  $('wait').hidden=!mine&&done===0;
+  $('wait').textContent=mine?`ほかの人の予想を待っています（${done}/${on.length}）`:`${done}人が予想しました`;
+  setGo();
+  if(isHost()&&on.length&&done>=on.length)toResult();
+}
+function setGo(){
+  const mine=room&&guesses(room.round)[uid];
+  $('go').disabled=!myPin||!!mine;
+  $('go').textContent=mine?'予想しました':myPin?'予想する':'地図にピンを置く';
+}
+function startTimer(){
+  clearInterval(tId);const end=room.roundEnd||0;$('timer').hidden=!end;if(!end)return;
+  const tick=()=>{
+    const s=Math.max(0,Math.ceil((end-now())/1000));
+    $('tleft').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('timer').classList.toggle('low',s<=10);
+    if(s<=0&&room.status==='play'){
+      if(myPin&&canGuess())submit();
+      if(isHost()&&now()>end+1500){clearInterval(tId);toResult()}
+    }
+  };
+  tick();tId=setInterval(tick,250);
+}
+async function submit(){
+  if(!myPin||!canGuess())return;
+  const L=room.locs[room.round],d=km(myPin,{lat:L.lat,lng:L.lng});
+  await set(ref(db,`rooms/${code}/guesses/${room.round}/${uid}`),{lat:myPin.lat,lng:myPin.lng,d,pts:score(d)});
+  if(isMobile())$('gbox').classList.remove('open');
+}
+function toResult(){if(isHost()&&room.status==='play')update(ref(db,`rooms/${code}`),{status:'result'})}
+
+function showResult(){
+  clearInterval(tId);playUI(false);$('wait').hidden=true;
+  const l=room.locs[room.round],L={lat:l.lat,lng:l.lng},g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
+  clearMarks();
+  setTimeout(()=>{
+    google.maps.event.trigger(gmap,'resize');
+    const b=new google.maps.LatLngBounds();b.extend(L);
+    for(const [id,g] of Object.entries(guesses(room.round))){const x={lat:g.lat,lng:g.lng};dash(x,L);dot(x,colorOf(id));b.extend(x)}
+    dot(L,'#1e7a4d','',10);
+    if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:60,left:40,right:40,bottom:Math.round(innerHeight*.45)});else{gmap.setCenter(L);gmap.setZoom(8)}
+  },60);
+  renderResultPanel();
+}
+function nameOf(id){return room.players?.[id]?.name||'?'}
+function renderResultPanel(){
+  const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals(),last=r+1>=ROUNDS;
+  const rows=players().map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
+  $('panel').innerHTML=`
+    <div class="num">${me?fmt(me.pts)+' 点':'予想なし'}</div>
+    <div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>
+    ${L.desc?`<div class="place">正解：${esc(L.desc)}</div>`:''}
+    <table>${rows.map(({p,g})=>`<tr><td><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}</td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td><td class="r">計 ${fmt(tot[p.id]||0)}</td></tr>`).join('')}</table>
+    ${isHost()?`<button class="go" id="next">${last?'最終結果を見る':'次のラウンドへ'}</button>`:`<div class="place" style="margin-top:10px">ホストが次へ進むのを待っています…</div>`}`;
+  $('panel').hidden=false;
+  if($('next'))$('next').onclick=next;
+}
+function next(){
+  if(!isHost()||room.status!=='result')return;
+  if(room.round+1<ROUNDS){const t=room.settings?.time||0;update(ref(db,`rooms/${code}`),{round:room.round+1,status:'play',roundEnd:t?now()+t*1000+2000:0})}
+  else update(ref(db,`rooms/${code}`),{status:'final'});
+}
+function showFinal(){
+  clearInterval(tId);playUI(false);$('wait').hidden=true;clearMarks();
+  const g=$('gbox');g.hidden=false;g.classList.add('full');
+  const b=new google.maps.LatLngBounds();
+  room.locs.forEach((l,r)=>{const L={lat:l.lat,lng:l.lng};for(const [id,g] of Object.entries(guesses(r))){const x={lat:g.lat,lng:g.lng};dash(x,L);dot(x,colorOf(id));b.extend(x)}dot(L,'#1e7a4d',String(r+1),11);b.extend(L)});
+  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.5)})},60);
+  renderFinalPanel();
+}
+function renderFinalPanel(){
+  const tot=totals(),rows=players().sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
+  const mine=tot[uid]||0;
+  let best=+(store.get('jp-sv-best')||0);if(mine>best){store.set('jp-sv-best',mine);best=mine}
+  $('panel').innerHTML=`
+    <div class="num">${esc(rows[0]?.name)} の勝ち！</div>
+    <div class="place">あなた ${fmt(mine)} 点 ・ 自己ベスト ${fmt(best)} ・ 満点 ${fmt(MAX*ROUNDS)}</div>
+    <table>${rows.map((p,i)=>`<tr><td>${i+1}位 <span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}</td><td class="r"><b>${fmt(tot[p.id]||0)}</b> 点</td></tr>`).join('')}</table>
+    ${isHost()?`<button class="go" id="again">もう一度あそぶ</button><br><button id="toLobby" style="background:none;color:var(--mute);min-height:36px">ルールを変える</button>`:`<div class="place" style="margin-top:10px">ホストの操作を待っています…</div>`}`;
+  $('panel').hidden=false;
+  if($('again'))$('again').onclick=()=>$('start').onclick();
+  if($('toLobby'))$('toLobby').onclick=()=>update(ref(db,`rooms/${code}`),{status:'lobby',guesses:null});
+}
+
+// ---------- 操作 ----------
+$('go').onclick=submit;
+$('mapBtn').onclick=()=>$('gbox').classList.add('open');
+$('closeMap').onclick=()=>$('gbox').classList.remove('open');
+$('gbig').onclick=()=>{sizeIx++;applySize()};
+$('gsmall').onclick=()=>{sizeIx--;applySize()};
+$('gpin').onclick=()=>{const on=$('gbox').classList.toggle('pin');$('gpin').classList.toggle('on',on);store.set('jp-sv-pin',on?'1':'0')};
+$('zin').onclick=()=>pano.setZoom(Math.min(4,(pano.getZoom()||0)+1));
+$('zout').onclick=()=>pano.setZoom(Math.max(0,(pano.getZoom()||0)-1));
+const moveOK=()=>room?.status==='play'&&room.settings?.mode==='move';
+function goBack(){if(moveOK()&&pano.getPano()!==startId){undoing=true;hist=[startId];pano.setPano(startId)}}
+function undo(){if(!moveOK()||hist.length<2)return;hist.pop();undoing=true;pano.setPano(hist[hist.length-1])}
+$('back').onclick=goBack;$('undo').onclick=undo;
+addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,select,textarea'))return;
+  if(e.code==='Space'){
+    if(room?.status==='play'&&myPin&&canGuess()){e.preventDefault();submit()}
+    else if(room?.status==='result'&&isHost()){e.preventDefault();next()}
+  }else if(e.key==='r'||e.key==='R')goBack();
+  else if(e.key==='z'||e.key==='Z')undo();
+});
+</script>
+</body>
+</html>
