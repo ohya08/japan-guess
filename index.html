@@ -21,26 +21,44 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #hud div{padding:6px 14px;text-align:center;border-left:1px solid rgba(255,255,255,.15)}
 #hud div:first-child{border:0}
 #hud b{display:block;font-size:18px;line-height:1.2}
-#timer.low b{color:#ff8a73}
-#compass{position:fixed;top:10px;left:10px;z-index:3;width:52px;height:52px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
-#needle{width:40px;height:40px}
-#duel{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;width:min(520px,calc(100vw - 330px));display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:var(--panel);color:#fff;border-radius:12px;padding:6px 10px}
-.side{display:grid;gap:3px;font-size:12px;min-width:0}
-.side .who{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
-.side.B .who{justify-content:flex-end}
+/* 上の真ん中：方位バーとタイマー */
+#top{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:3;display:grid;justify-items:center;gap:6px;pointer-events:none}
+#cstrip{position:relative;width:240px;height:26px;background:var(--panel);border-radius:13px;overflow:hidden;color:#fff}
+#tape{position:absolute;top:0;left:50%;height:100%}
+#tape span{position:absolute;top:0;height:100%;transform:translateX(-50%);display:grid;place-items:center;font-size:11px;font-weight:800;opacity:.85}
+#tape span.t{width:1px;height:7px;top:auto;bottom:0;background:#fff;opacity:.5}
+#tape span.t.m{height:11px;opacity:.8}
+#tape span.N{color:#ff8a73;opacity:1}
+#cstrip::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:5px solid transparent;border-top-color:#ffd24a}
+#tpill{background:var(--panel);color:#fff;border-radius:16px;padding:3px 16px;text-align:center;line-height:1.2;border:2px solid rgba(255,255,255,.25)}
+#tleft{display:block;font-size:20px;font-weight:800}
+#tleft:empty{display:none}
+#tpill.low{border-color:#ff8a73}#tpill.low #tleft{color:#ff8a73}
+#rinfo{display:block;font-size:11px;opacity:.85}
+/* 左上・右上：対戦する人 */
+.corner{position:fixed;top:12px;z-index:3;display:flex;align-items:center;gap:8px;width:min(34vw,380px)}
+#pA{left:12px}#pB{right:12px;flex-direction:row-reverse}
+.corner .face{display:flex;flex:none}
+.corner .face .av{width:54px;height:54px;font-size:22px;border-width:3px}
+.corner .face .av+.av{margin-left:-22px}
+.corner.B .face{flex-direction:row-reverse}
+.corner.B .face .av+.av{margin-left:0;margin-right:-22px}
+.corner .col{flex:1;min-width:0;display:grid;gap:3px}
+.corner .bar{position:relative;height:28px;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.75);border-radius:14px;overflow:hidden}
+.corner .bar i{position:absolute;top:0;bottom:0;left:0;transition:width .6s}
+.corner.A .bar i{background:var(--A)}
+.corner.B .bar i{background:var(--B);left:auto;right:0}
+.corner .bar b{position:relative;display:block;text-align:center;color:#fff;font-size:16px;line-height:24px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.corner .meta{display:flex;gap:6px;color:#fff;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden}
+.corner.B .meta{justify-content:flex-end}
+.corner .meta .x{background:var(--panel);border-radius:6px;padding:0 6px;font-weight:800;text-shadow:none}
 .hp{height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
 .hp i{display:block;height:100%;transition:width .6s}
-.side.A .hp i{background:var(--A)}
-.side.B .hp i{background:var(--B);margin-left:auto}
-.side .n{font-weight:800;font-size:15px}
-.side.B .n{text-align:right}
-.mult{font-size:11px;opacity:.85}
-.vs{font-weight:800;font-size:13px;opacity:.8}
 #tools{position:fixed;left:10px;bottom:24px;z-index:3;display:grid;gap:8px}
 #tools button{width:48px;height:48px;padding:0;background:var(--panel);color:#fff;font-size:20px;display:grid;place-items:center}
 #tools button[hidden]{display:none}
 #tools button svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#wait{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
+#wait{position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
 #gbox{position:fixed;right:16px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:6px;width:var(--w0);transition:width .15s}
 #gbox:hover,#gbox.pin{width:var(--w1)}
 #gbox .mapwrap{height:var(--h0);border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.45);transition:height .15s;opacity:.75}
@@ -62,9 +80,14 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
   #mapBtn{display:grid;place-items:center;position:fixed;right:16px;bottom:24px;z-index:3;width:64px;height:64px;border-radius:50%;padding:0;background:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.4)}
   #mapBtn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2}
   #hud{font-size:11px}#hud div{padding:4px 10px}#hud b{font-size:15px}
-  #compass{width:44px;height:44px}#needle{width:34px;height:34px}
-  #duel{top:62px;left:10px;right:10px;width:auto;transform:none}
-  #wait{top:128px;font-size:13px}
+  .corner{width:calc(50vw - 18px);top:10px}
+  .corner .face .av{width:40px;height:40px;font-size:17px}
+  .corner .bar{height:24px}.corner .bar b{font-size:14px;line-height:20px}
+  body.duel #top{top:72px}
+  #cstrip{width:180px;height:24px}
+  #tleft{font-size:17px}
+  #wait{top:118px;font-size:13px}
+  body.duel #wait{top:170px}
 }
 #gbox.full{inset:0!important;width:auto!important;transform:none!important;gap:0}
 #gbox.full .mapwrap{flex:1;height:auto!important;border-radius:0;opacity:1}
@@ -121,6 +144,30 @@ input[type=file]{padding:8px}
 .xp i{display:block;height:100%;background:var(--ok)}
 .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
 .modes{display:grid;gap:8px;margin-top:14px}
+/* 部屋の設定 */
+.sets{display:grid;gap:6px;margin:4px 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;min-height:40px;cursor:pointer}
+.tg input{appearance:none;width:46px;height:26px;min-height:0;margin:0;padding:0;border:0;border-radius:13px;background:#cfc6b0;position:relative;flex:none;cursor:pointer;transition:background .15s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tg input:checked{background:var(--acc)}.tg input:checked::after{left:23px}
+.tg input:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.sl .row2,.st{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.sl b{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
+input[type=range]{appearance:none;width:100%;min-height:0;height:28px;margin:4px 0 0;padding:0;border:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);margin-top:-8px;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid #fff}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:36px;min-height:36px;padding:0;border-radius:50%;background:var(--paper);border:2px solid #d8ceb6;font-size:18px;line-height:1}
+.step b{min-width:56px;text-align:center;white-space:nowrap}
+.hpIn{display:flex;align-items:center;gap:8px;font-size:14px}
+.hpIn input{width:110px;flex:none;margin:2px 0;min-height:36px}
+.hpIn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locked .sets{pointer-events:none}.locked .sets .card{opacity:.75}
+.rec{width:100%;font-size:13px;margin-top:8px}
+.rec td{padding:3px 4px}.rec th{font-weight:400;color:var(--mute);text-align:right;padding:2px 4px}.rec th:first-child{text-align:left}
 .keys{font-size:12px;color:var(--mute);margin-top:12px}
 #loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;color:#fff;font-size:18px;background:#111;text-align:center;padding:16px}
 [hidden]{display:none!important}
@@ -134,10 +181,13 @@ input[type=file]{padding:8px}
 <div id="hud" hidden>
   <div>ラウンド<b id="rnd">1</b></div>
   <div id="scoreBox">スコア<b id="tot">0</b></div>
-  <div id="timer" hidden>残り<b id="tleft">0:00</b></div>
 </div>
-<div id="duel" hidden></div>
-<div id="compass" hidden><svg id="needle" viewBox="0 0 44 44"><polygon points="22,3 27,22 17,22" fill="#ff5a3c"/><polygon points="22,41 27,22 17,22" fill="#fff"/></svg></div>
+<div class="corner A" id="pA" hidden></div>
+<div class="corner B" id="pB" hidden></div>
+<div id="top" hidden>
+  <div id="cstrip"><div id="tape"></div></div>
+  <div id="tpill" hidden><b id="tleft"></b><small id="rinfo"></small></div>
+</div>
 <div id="wait" hidden></div>
 <div id="tools" hidden>
   <button id="zin" title="ズームイン">＋</button>
@@ -169,6 +219,7 @@ input[type=file]{padding:8px}
 <div class="dlg" id="home" hidden><div class="box">
   <h2>日本どこあて</h2>
   <div class="me" id="meCard"></div>
+  <div class="scroll" id="recBox" style="overflow-x:auto"></div>
   <button class="link" id="editProf" style="padding:0">プロフィール・アカウント設定</button>
   <div class="modes">
     <button class="go" id="solo">ひとりで遊ぶ</button>
@@ -198,14 +249,34 @@ input[type=file]{padding:8px}
   </div></div>
   <h3>参加者</h3>
   <ul class="plist" id="plist"></ul>
+  <div id="setWrap">
+  <h3>ルールの設定</h3>
   <div class="lab">移動のルール</div>
   <div class="seg" id="modeSeg">
-    <label><input type="radio" name="mode" value="move" checked>移動あり</label>
+    <label><input type="radio" name="mode" value="move">移動あり</label>
     <label><input type="radio" name="mode" value="nomove">移動なし</label>
     <label><input type="radio" name="mode" value="nmpz">見回しも<br>ズームもなし</label>
   </div>
-  <div class="lab" id="timeLab">制限時間（1ラウンド）</div>
-  <select id="time"><option value="0">なし</option><option value="60">1分</option><option value="120" selected>2分</option><option value="180">3分</option><option value="300">5分</option></select>
+  <div class="sets">
+    <div class="card">
+      <label class="tg"><span>移動できる</span><input type="checkbox" id="sMove"></label>
+      <label class="tg"><span>見回しできる</span><input type="checkbox" id="sPan"></label>
+      <label class="tg"><span>ズームできる</span><input type="checkbox" id="sZoom"></label>
+      <label class="tg duelOnly"><span>回復なし</span><input type="checkbox" id="sNoHeal"></label>
+      <div class="st duelOnly" id="healRow"><span>回復ラウンド（何ラウンドごと）</span><div class="step"><button data-k="healEvery" data-d="-1" aria-label="減らす">−</button><b id="vHeal"></b><button data-k="healEvery" data-d="1" aria-label="増やす">＋</button></div></div>
+    </div>
+    <div class="card sl"><div class="row2"><span>予想後のタイマー</span><b id="vAfter"></b></div><input type="range" id="sAfter" min="0" max="60" step="5"></div>
+    <div class="card sl"><div class="row2"><span>ラウンドの制限時間</span><b id="vMaxT"></b></div><input type="range" id="sMaxT" min="0" max="600" step="30"></div>
+    <div class="card sl duelOnly"><div class="row2"><span>最大ラウンド数</span><b id="vRounds"></b></div><input type="range" id="sRounds" min="0" max="30" step="1"></div>
+    <div class="card duelOnly">
+      <label class="tg"><span>体力を別々に決める</span><input type="checkbox" id="sIndiv"></label>
+      <div id="indivBox"></div>
+      <div class="st" id="hpStep"><span>最初の体力</span><div class="step"><button data-k="hp" data-d="-500" aria-label="減らす">−</button><b id="vHp"></b><button data-k="hp" data-d="500" aria-label="増やす">＋</button></div></div>
+      <div class="st"><span>倍率の増え方</span><div class="step"><button data-k="inc" data-d="-0.5" aria-label="減らす">−</button><b id="vInc"></b><button data-k="inc" data-d="0.5" aria-label="増やす">＋</button></div></div>
+      <div class="st"><span>倍率なしのラウンド数</span><div class="step"><button data-k="free" data-d="-1" aria-label="減らす">−</button><b id="vFree"></b><button data-k="free" data-d="1" aria-label="増やす">＋</button></div></div>
+    </div>
+  </div>
+  </div>
   <button class="go" id="start" style="width:100%">ゲームを始める</button>
   <div class="lab" id="hostNote" style="text-align:center;margin-top:8px"></div>
   <button class="link" id="leave" style="width:100%">部屋を出る</button>
@@ -259,7 +330,11 @@ import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithC
 import {getDatabase,ref,set,get,update,remove,onValue,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ---------- 定数 ----------
-const ROUNDS=5,MAX=5000,HP0=6000,AFTER_FIRST=15,DUEL_MAX_ROUNDS=30,JAPAN={lat:36.5,lng:137.5};
+const ROUNDS=5,MAX=5000,HP0=6000,HEAL_RATE=0.25,HEAL_MAX=1250,SAFETY_ROUNDS=100,JAPAN={lat:36.5,lng:137.5};
+const DEF={move:true,pan:true,zoom:true,after:15,maxTime:0,maxRounds:0,noHeal:false,healEvery:5,indiv:false,hp:6000,hpA:6000,hpB:6000,inc:0.5,free:5};
+const LIM={healEvery:[2,20],hp:[500,30000],inc:[0,5],free:[0,30],hpA:[100,30000],hpB:[100,30000]};
+const RNAME={move:'移動あり',nomove:'移動なし',nmpz:'見回しもズームもなし',other:'その他'};
+const rkey=s=>s.move&&s.pan&&s.zoom?'move':!s.move&&s.pan&&s.zoom?'nomove':!s.move&&!s.pan&&!s.zoom?'nmpz':'other';
 const COLORS=['#ff5a3c','#2f6fdf','#e0a800','#9b4dd6','#e64a9b','#14a3a3','#7a5c3c','#5a6b7a'];
 const TEAM={A:{name:'青チーム',color:'#2f6fdf'},B:{name:'赤チーム',color:'#ff5a3c'}};
 const AREAS=[
@@ -357,6 +432,8 @@ function renderHome(){
   $('meCard').innerHTML=`${avatar(prof,'big',COLORS[0])}<div style="flex:1;min-width:0"><div class="nm">${esc(prof.name)}</div>
     <div class="lab">レベル <b>${l}</b>　${fmt((prof.xp||0)-a)} / ${fmt(b-a)} XP</div><div class="xp"><i style="width:${((prof.xp||0)-a)/(b-a)*100}%"></i></div>
     <div class="stats"><span>対戦 ${fmt(prof.games)}</span><span>勝利 ${fmt(prof.wins)}</span><span>5ラウンド最高 ${fmt(prof.best)}</span></div></div>`;
+  const st=prof.stats||{},ks=Object.keys(RNAME).filter(k=>st[k]);
+  $('recBox').innerHTML=ks.length?`<table class="rec"><tr><th>ルール別の記録</th><th>対戦</th><th>勝利</th><th>デュエル勝敗</th><th>5ラウンド最高</th></tr>${ks.map(k=>{const x=st[k];return `<tr><td>${RNAME[k]}</td><td class="r">${fmt(x.games)}</td><td class="r">${fmt(x.wins)}</td><td class="r">${fmt(x.duelWins)}勝${fmt((x.duels||0)-(x.duelWins||0))}敗</td><td class="r">${fmt(x.best)}</td></tr>`}).join('')}</table>`:'';
 }
 function goHome(){
   clearInterval(tId);hideGame();show('home');renderHome();
@@ -424,6 +501,11 @@ $('logoutBtn').onclick=async()=>{if(code)await leaveRoom();$('prof').hidden=true
 
 // ---------- 地図・ストリートビュー ----------
 let sv,pano,gmap,guessMarker,marks=[],hist=[],undoing=false,startId=null,sizeIx=+(store.get('jp-sv-size')??1);
+// 方位バー（1度あたり PX ピクセル）
+const PX=1.6;
+{const D={0:'北',45:'北東',90:'東',135:'南東',180:'南',225:'南西',270:'西',315:'北西'};let h='';
+ for(let d=-180;d<=540;d+=15){const k=((d%360)+360)%360;h+=D[k]!==undefined?`<span class="${k===0?'N':''}" style="left:${d*PX}px">${D[k]}</span>`:`<span class="t${k%45===0?' m':''}" style="left:${d*PX}px"></span>`}
+ $('tape').innerHTML=h}
 function applySize(){
   sizeIx=Math.max(0,Math.min(SIZES.length-1,sizeIx));const [a,b,c,d]=SIZES[sizeIx],g=$('gbox').style;
   g.setProperty('--w0',a+'px');g.setProperty('--h0',b+'px');g.setProperty('--w1',`min(${c}px,calc(100vw - 32px))`);g.setProperty('--h1',`min(${d}px,calc(100vh - 140px))`);
@@ -434,17 +516,23 @@ if(store.get('jp-sv-pin')==='1'){$('gbox').classList.add('pin');$('gpin').classL
 function initMaps(){
   sv=new google.maps.StreetViewService();
   pano=new google.maps.StreetViewPanorama($('pano'),{addressControl:false,showRoadLabels:false,fullscreenControl:false,zoomControl:false,panControl:false,motionTracking:false,motionTrackingControl:false,enableCloseButton:false});
-  pano.addListener('pov_changed',()=>{$('needle').style.transform=`rotate(${-pano.getPov().heading}deg)`});
-  pano.addListener('pano_changed',()=>{const id=pano.getPano();if(undoing){undoing=false;return}if(hist[hist.length-1]!==id)hist.push(id)});
+  pano.addListener('pov_changed',()=>{$('tape').style.transform=`translateX(${-(((pano.getPov().heading%360)+360)%360)*PX}px)`});
+  pano.addListener('pano_changed',()=>{const id=pano.getPano();if(undoing){undoing=false;return}
+    if(room?.status==='play'&&!rules.move&&startId&&id!==startId){undoing=true;pano.setPano(startId);return}
+    if(hist[hist.length-1]!==id)hist.push(id)});
+  pano.addListener('zoom_changed',()=>{if(room?.status==='play'&&!rules.zoom&&(pano.getZoom()||0)!==0)pano.setZoom(0)});
   gmap=new google.maps.Map($('gmap'),{center:JAPAN,zoom:5,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',draggableCursor:'crosshair',keyboardShortcuts:false});
   guessMarker=new google.maps.Marker({map:null});
   gmap.addListener('click',e=>{if(!canGuess())return;myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setMap(gmap);setGo()});
 }
-function applyMode(mode){
-  const move=mode==='move',nmpz=mode==='nmpz';
-  pano.setOptions({linksControl:move,clickToGo:move,keyboardShortcuts:!nmpz,scrollwheel:!nmpz});
-  $('lock').style.display=nmpz?'block':'none';
+let rules=DEF;
+function applyRules(s){
+  rules=s;
+  pano.setOptions({linksControl:s.move,clickToGo:s.move,keyboardShortcuts:s.move&&s.pan,scrollwheel:s.zoom});
+  $('lock').style.display=s.pan?'none':'block';
 }
+// 見回しできないときも、マウスホイールでのズームだけは通す
+$('lock').addEventListener('wheel',e=>{e.preventDefault();if(!rules.zoom)return;pano.setZoom(Math.max(0,Math.min(4,(pano.getZoom()||0)+(e.deltaY<0?1:-1))))},{passive:false});
 async function findPano(){
   const opt={radius:8000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR};
   if(google.maps.StreetViewSource.GOOGLE){delete opt.source;opt.sources=[google.maps.StreetViewSource.GOOGLE,google.maps.StreetViewSource.OUTDOOR]}
@@ -466,12 +554,16 @@ let code=null,room=null,unsub=null,myPin=null,shownRound=-1,shownStatus='',shown
 const awarded={},profs={},profSubs={};
 const roomRef=(p='')=>ref(db,`rooms/${code}${p?'/'+p:''}`);
 const gm=()=>room?.gm||'classic';
+function S(){const r=room?.settings||{},s={...DEF,...r};if(r.mode&&r.move===undefined){s.move=r.mode==='move';s.pan=s.zoom=r.mode!=='nmpz'}if(r.time&&r.maxTime===undefined)s.maxTime=r.time;return s}
+const initHP=()=>room?.init||{A:HP0,B:HP0};
+const multOf=r=>{const s=S();return r<s.free?1:1+s.inc*(r-s.free+1)};
+const isHeal=r=>{const s=S();return isDuel()&&!s.noHeal&&s.healEvery>0&&(r+1)%s.healEvery===0};
 const isDuel=()=>gm()!=='classic';
 
 async function newRoom(solo){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;
   for(let i=0;i<10;i++){c=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');if(!(await get(ref(db,`rooms/${c}/status`))).exists())break}
-  await set(ref(db,`rooms/${c}`),{status:'lobby',created:serverTimestamp(),gm:'classic',solo:!!solo,settings:{mode:'move',time:solo?0:120},round:0});
+  await set(ref(db,`rooms/${c}`),{status:'lobby',created:serverTimestamp(),gm:'classic',solo:!!solo,settings:{...DEF},round:0});
   return c;
 }
 $('solo').onclick=async()=>{$('homeErr').textContent='';loadingMsg('準備しています…');try{joinRoom(await newRoom(true))}catch(e){goHome();$('homeErr').textContent='部屋を作れませんでした。'}};
@@ -500,8 +592,14 @@ $('invite').onclick=async()=>{
   setTimeout(()=>$('invite').textContent='招待URLをコピー',2500);
 };
 for(const r of document.querySelectorAll('input[name=gm]'))r.onchange=()=>{if(isHost()){hostMsg='';update(roomRef(),{gm:r.value})}};
-for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>isHost()&&update(roomRef('settings'),{mode:r.value});
-$('time').onchange=()=>isHost()&&update(roomRef('settings'),{time:+$('time').value});
+const setS=o=>isHost()&&update(roomRef('settings'),o);
+for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>setS(r.value==='move'?{move:true,pan:true,zoom:true}:r.value==='nomove'?{move:false,pan:true,zoom:true}:{move:false,pan:false,zoom:false});
+for(const [id,k] of [['sMove','move'],['sPan','pan'],['sZoom','zoom'],['sNoHeal','noHeal'],['sIndiv','indiv']])$(id).onchange=()=>setS({[k]:$(id).checked});
+const fmtSec=v=>v?(v>=60?`${v/60|0}分${v%60?v%60+'秒':''}`:v+'秒'):'';
+const SL={sAfter:['after','vAfter',v=>v?fmtSec(v):'なし'],sMaxT:['maxTime','vMaxT',v=>v?fmtSec(v):'制限なし'],sRounds:['maxRounds','vRounds',v=>v?v+'ラウンド':'無制限']};
+for(const [id,[k,out,f]] of Object.entries(SL)){$(id).oninput=()=>$(out).textContent=f(+$(id).value);$(id).onchange=()=>setS({[k]:+$(id).value})}
+for(const b of document.querySelectorAll('.step button'))b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k],v=Math.round((S()[k]+(+b.dataset.d))*100)/100;setS({[k]:Math.max(lo,Math.min(hi,v))})};
+$('indivBox').onchange=e=>{const t=e.target.dataset.t;if(!t)return;const [lo,hi]=LIM['hp'+t];setS({['hp'+t]:Math.max(lo,Math.min(hi,Math.round(+e.target.value||0)))})};
 $('toA').onclick=()=>update(roomRef(`players/${uid}`),{team:'A'});
 $('toB').onclick=()=>update(roomRef(`players/${uid}`),{team:'B'});
 
@@ -521,12 +619,13 @@ const totals=()=>{const t={};for(const p of players())t[p.id]=0;for(let r=0;r<=r
 function watchProfiles(){for(const p of players())if(!profSubs[p.id])profSubs[p.id]=onValue(ref(db,`profiles/${p.id}`),s=>{profs[p.id]=s.val();if(room&&p.id!==uid)render()})}
 
 // ---------- 画面の切り替え ----------
-function hideGame(){for(const id of['hud','compass','mapBtn','tools','duel','wait','panel','gbox'])$(id).hidden=true}
+const showDuel=v=>{$('pA').hidden=$('pB').hidden=!v;document.body.classList.toggle('duel',!!v)};
+function hideGame(){for(const id of['hud','top','mapBtn','tools','wait','panel','gbox'])$(id).hidden=true;showDuel(false)}
 function playUI(){
-  for(const id of['hud','compass','mapBtn'])$(id).hidden=false;
-  const m=room.settings?.mode||'move';
-  $('tools').hidden=m==='nmpz';$('undo').hidden=$('back').hidden=m!=='move';
-  $('duel').hidden=!isDuel();$('scoreBox').hidden=isDuel();
+  for(const id of['top','mapBtn'])$(id).hidden=false;$('hud').hidden=isDuel();
+  const s=S();
+  $('tools').hidden=!s.move&&!s.zoom;$('zin').hidden=$('zout').hidden=!s.zoom;$('undo').hidden=$('back').hidden=!s.move;
+  showDuel(isDuel());
 }
 function render(){
   watchProfiles();
@@ -553,13 +652,9 @@ function renderLobby(){
   show('lobby');$('codeTxt').textContent=code;
   const host=isHost(),m=gm(),on=players().filter(p=>p.online);
   for(const x of document.querySelectorAll('input[name=gm]'))x.checked=x.value===m;
-  const s=room.settings||{};
-  for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===(s.mode||'move');
-  $('time').value=String(s.time??120);
-  for(const id of['gmSeg','modeSeg'])$(id).classList.toggle('off',!host);$('time').disabled=!host;
-  $('timeLab').textContent=m==='classic'?'制限時間（1ラウンド）':'制限時間（最初の予想が出るまで）';
-  $('gmNote').textContent=m==='duel'?'体力6000から。負けた側に「点差×勝った側の倍率」のダメージ。倍率は1から始まり、ラウンドに勝つたびに+0.5。誰かが予想したら残りは15秒。先に入った2人で対戦し、3人目からは観戦です。'
-    :m==='team'?'青と赤に分かれて対戦。チームでいちばん良い予想の点で戦います。体力・倍率・15秒のルールはデュエルと同じです。':'全員で同じ5か所に挑んで、合計点を競います。';
+  renderSettings(host,m,on);
+  $('gmNote').textContent=m==='duel'?'負けた側に「点差×そのラウンドの倍率」のダメージ。先に体力が0になった方の負け。先に入った2人で対戦し、3人目からは観戦です。'
+    :m==='team'?'青と赤に分かれて対戦。チームでいちばん良い予想の点で戦い、体力はチームで共有します。':'全員で同じ5か所に挑んで、合計点を競います。';
   $('teamsBox').hidden=m!=='team';
   if(m==='team'){
     $('tA').innerHTML=on.filter(p=>p.team==='A').map(li).join('')||'<li class="off">まだいません</li>';
@@ -569,6 +664,22 @@ function renderLobby(){
   $('plist').innerHTML=players().map(li).join('');
   $('start').hidden=!host;
   $('hostNote').textContent=hostMsg||(host?'全員そろったら始めてください':'ホストが始めるのを待っています…');
+}
+
+function renderSettings(host,m,on){
+  const s=S(),act=document.activeElement,put=(id,v)=>{if(act!==$(id))$(id).value=v};
+  $('setWrap').classList.toggle('locked',!host);$('modeSeg').classList.toggle('off',!host);
+  const k=rkey(s);for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===k;
+  $('sMove').checked=s.move;$('sPan').checked=s.pan;$('sZoom').checked=s.zoom;$('sNoHeal').checked=s.noHeal;$('sIndiv').checked=s.indiv;
+  for(const [id,[key,out,f]] of Object.entries(SL)){put(id,s[key]);$(out).textContent=f(s[key])}
+  for(const el of document.querySelectorAll('.duelOnly'))el.hidden=m==='classic';
+  $('healRow').hidden=m==='classic'||s.noHeal;$('vHeal').textContent=s.healEvery;
+  $('vHp').textContent=fmt(s.hp);$('vInc').textContent='+'+s.inc;$('vFree').textContent=s.free;
+  $('hpStep').hidden=s.indiv;
+  const lab=t=>m==='duel'?(on[t==='A'?0:1]?nameOf(on[t==='A'?0:1].id):(t==='A'?'1人目':'2人目')):TEAM[t].name;
+  if(s.indiv&&m!=='classic'){
+    if(!$('indivBox').contains(act))$('indivBox').innerHTML=['A','B'].map(t=>`<label class="hpIn"><span style="color:${TEAM[t].color};font-weight:800">${esc(lab(t))}</span><input type="number" inputmode="numeric" data-t="${t}" min="100" max="30000" step="100" value="${s['hp'+t]}" ${host?'':'disabled'}></label>`).join('');
+  }else $('indivBox').innerHTML='';
 }
 
 // ---------- ゲームの進行（ホストが担当） ----------
@@ -588,9 +699,9 @@ async function startGame(){
     await update(roomRef(),{...upd,status:'loading'});
     const n=m==='classic'?ROUNDS:2,locs=[];
     for(let i=0;i<n;i++)locs.push(await findPano());
-    const t=room.settings?.time||0;
-    await update(roomRef(),{locs,round:0,guesses:null,log:null,
-      hp:m==='classic'?null:{A:HP0,B:HP0},mult:m==='classic'?null:{A:1,B:1},
+    const s=S(),t=s.maxTime,init=s.indiv?{A:s.hpA,B:s.hpB}:{A:s.hp,B:s.hp};
+    await update(roomRef(),{locs,round:0,guesses:null,log:null,mult:null,
+      hp:m==='classic'?null:{...init},init:m==='classic'?null:init,
       gameId:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,status:'play',roundEnd:t?now()+t*1000+3000:0,cut:0});
   }catch(e){hostMsg=e.message;try{await update(roomRef(),{status:'lobby'})}catch(_){}}
   hostBusy=false;
@@ -600,9 +711,9 @@ $('start').onclick=startGame;
 function startRound(){
   const L=room.locs[room.round];
   clearMarks();myPin=null;$('panel').hidden=true;
-  applyMode(room.settings?.mode||'move');
   startId=L.pano;hist=[];undoing=false;
-  pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(room.settings?.mode==='nmpz'?0.5:0);
+  applyRules(S());
+  pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(0);
   const g=$('gbox');g.hidden=false;g.classList.remove('full','open');
   google.maps.event.trigger(gmap,'resize');gmap.setCenter(JAPAN);gmap.setZoom(isMobile()?4:5);
   playUI();setGo();timerEnd=-1;
@@ -612,11 +723,13 @@ function startRound(){
 }
 function renderDuelBar(){
   if(!isDuel())return;
-  const hp=room.hp||{A:HP0,B:HP0},mu=room.mult||{A:1,B:1};
-  const side=t=>{const ps=fighters().filter(p=>p.team===t);
-    const who=gm()==='duel'&&ps[0]?`${avatar(pOf(ps[0].id),'',TEAM[t].color)}<span>${esc(nameOf(ps[0].id))}</span>`:`<span>${TEAM[t].name}（${ps.length}人）</span>`;
-    return `<div class="side ${t}"><div class="who">${who}<span class="mult">×${mu[t]}</span></div><div class="hp"><i style="width:${Math.max(0,hp[t])/HP0*100}%"></i></div><div class="n">${fmt(hp[t])}</div></div>`};
-  $('duel').innerHTML=`${side('A')}<div class="vs">VS</div>${side('B')}`;
+  const hp=room.hp||initHP(),ini=initHP(),r=room.round,mx=isHeal(r)?'回復':'×'+multOf(r);
+  for(const t of['A','B']){
+    const ps=fighters().filter(p=>p.team===t),solo=gm()==='duel';
+    const face=(solo?ps.slice(0,1):ps.slice(0,3)).map(p=>avatar(pOf(p.id),'',TEAM[t].color)).join('')||avatar({name:'?'},'',TEAM[t].color);
+    const nm=solo&&ps[0]?esc(nameOf(ps[0].id))+`<span class="lv">Lv${lvOf(pOf(ps[0].id).xp)}</span>`:`${TEAM[t].name}・${ps.length}人`;
+    $('p'+t).innerHTML=`<div class="face">${face}</div><div class="col"><div class="bar"><i style="width:${Math.min(100,Math.max(0,hp[t])/ini[t]*100)}%"></i><b>${fmt(hp[t])}</b></div><div class="meta"><span>${nm}</span><span class="x">${mx}</span></div></div>`;
+  }
 }
 function renderPlay(){
   const r=room.round,gs=guesses(r),act=(isDuel()?fighters():players()).filter(p=>p.online),done=act.filter(p=>gs[p.id]).length;
@@ -628,9 +741,9 @@ function renderPlay(){
   $('go').hidden=spect;setGo();
   if(isHost()){
     if(act.length&&done>=act.length)toResult();
-    else if(done>0&&room.cut!==r+1){
-      // 最初の予想が出たら、残りの人は15秒
-      const end=now()+AFTER_FIRST*1000;
+    else if(done>0&&room.cut!==r+1&&S().after>0){
+      // 最初の予想が出たら、残りの人は「予想後のタイマー」の秒数
+      const end=now()+S().after*1000;
       update(roomRef(),(!room.roundEnd||room.roundEnd>end)?{roundEnd:end,cut:r+1}:{cut:r+1});
     }
   }
@@ -642,11 +755,13 @@ function setGo(){
   $('go').textContent=mine?'予想しました':myPin?'予想する':'地図にピンを置く';
 }
 function startTimer(){
-  clearInterval(tId);const end=timerEnd=room.roundEnd||0;$('timer').hidden=!end;if(!end)return;
+  clearInterval(tId);const end=timerEnd=room.roundEnd||0;
+  $('rinfo').textContent=isDuel()?`ラウンド ${room.round+1}${isHeal(room.round)?' ・回復ラウンド':' ・×'+multOf(room.round)}`:'';$('tleft').textContent='';$('tpill').classList.remove('low');
+  $('tpill').hidden=!end&&!isDuel();if(!end)return;
   const tick=()=>{
     if(!room||room.status!=='play'){clearInterval(tId);return}
     const s=Math.max(0,Math.ceil((end-now())/1000));
-    $('tleft').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('timer').classList.toggle('low',s<=10);
+    $('tleft').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('tpill').classList.toggle('low',s<=15);
     if(s<=0){
       if(myPin&&canGuess())submit();
       if(isHost()&&now()>end+1500){clearInterval(tId);toResult()}
@@ -664,20 +779,26 @@ function toResult(){
   if(!isHost()||room.status!=='play')return;
   const upd={status:'result'};
   if(isDuel()){
-    const r=room.round,gs=guesses(r),best={A:0,B:0},mu={...(room.mult||{A:1,B:1})},hp={...(room.hp||{A:HP0,B:HP0})};
+    const r=room.round,gs=guesses(r),best={A:0,B:0},hp={...(room.hp||initHP())},ini=initHP();
     for(const p of fighters())if(gs[p.id])best[p.team]=Math.max(best[p.team],gs[p.id].pts||0);
-    const win=best.A>best.B?'A':best.B>best.A?'B':'',lose=win==='A'?'B':win==='B'?'A':'';
-    let dmg=0;
-    if(win){dmg=Math.round((best[win]-best[lose])*mu[win]);hp[lose]=Math.max(0,hp[lose]-dmg);upd[`mult/${win}`]=mu[win]+0.5}
-    upd.hp=hp;upd[`log/${r}`]={A:best.A,B:best.B,win,dmg,m:win?mu[win]:1};
+    if(isHeal(r)){
+      // 回復ラウンド：ダメージなし。自分の点数×0.25（最大1250）回復、最初の体力まで
+      const h={};for(const t of['A','B']){h[t]=Math.min(HEAL_MAX,Math.round(best[t]*HEAL_RATE),Math.max(0,ini[t]-hp[t]));hp[t]+=h[t]}
+      upd.hp=hp;upd[`log/${r}`]={A:best.A,B:best.B,heal:true,hA:h.A,hB:h.B,win:'',dmg:0,m:1};
+    }else{
+      const m=multOf(r),win=best.A>best.B?'A':best.B>best.A?'B':'',lose=win==='A'?'B':win==='B'?'A':'';
+      let dmg=0;
+      if(win){dmg=Math.round((best[win]-best[lose])*m);hp[lose]=Math.max(0,hp[lose]-dmg)}
+      upd.hp=hp;upd[`log/${r}`]={A:best.A,B:best.B,win,dmg,m};
+    }
   }
   update(roomRef(),upd);
 }
 
 function showResult(){
   clearInterval(tId);
-  for(const id of['hud','compass','mapBtn','tools','wait'])$(id).hidden=true;
-  $('duel').hidden=!isDuel();renderDuelBar();
+  for(const id of['hud','top','mapBtn','tools','wait'])$(id).hidden=true;
+  showDuel(isDuel());renderDuelBar();
   const L=LL(room.locs[room.round]),g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   clearMarks();
   setTimeout(()=>{
@@ -685,15 +806,15 @@ function showResult(){
     const b=new google.maps.LatLngBounds();b.extend(L);
     for(const [id,x] of Object.entries(guesses(room.round))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}
     dot(L,'#1e7a4d','',10);
-    if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?140:90):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
+    if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?90:100):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
   },60);
   renderResultPanel();
 }
 function hpRow(){
-  const hp=room.hp||{A:HP0,B:HP0};
-  return `<div class="hpRow">${['A','B'].map(t=>`<div><div class="lbl"><span style="color:${TEAM[t].color};font-weight:800">${esc(label(t))}</span><span>${fmt(hp[t])}</span></div><div class="hp ${t}"><i style="width:${hp[t]/HP0*100}%"></i></div></div>`).join('')}</div>`;
+  const hp=room.hp||initHP(),ini=initHP();
+  return `<div class="hpRow">${['A','B'].map(t=>`<div><div class="lbl"><span style="color:${TEAM[t].color};font-weight:800">${esc(label(t))}</span><span>${fmt(hp[t])}</span></div><div class="hp ${t}"><i style="width:${Math.min(100,hp[t]/ini[t]*100)}%"></i></div></div>`).join('')}</div>`;
 }
-const isOver=()=>isDuel()?((room.hp?.A??1)<=0||(room.hp?.B??1)<=0||room.round+1>=DUEL_MAX_ROUNDS):room.round+1>=ROUNDS;
+const isOver=()=>{if(!isDuel())return room.round+1>=ROUNDS;const mr=S().maxRounds;return (room.hp?.A??1)<=0||(room.hp?.B??1)<=0||(mr>0&&room.round+1>=mr)||room.round+1>=SAFETY_ROUNDS};
 function renderResultPanel(){
   const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals();
   const rows=(isDuel()?fighters():players()).map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
@@ -701,7 +822,7 @@ function renderResultPanel(){
   let head;
   if(isDuel()){
     const lg=room.log?.[r]||{};
-    head=`<div class="dmg">${lg.win?`<span style="color:${TEAM[lg.win].color}">${esc(label(lg.win))}</span> の勝ち！ ${esc(label(lg.win==='A'?'B':'A'))} に <span style="color:var(--acc)">${fmt(lg.dmg)}</span> ダメージ（×${lg.m}）`:'同点：ダメージなし'}</div>
+    head=lg.heal?`<div class="dmg" style="color:var(--ok)">回復ラウンド！</div><div class="place">${esc(label('A'))} +${fmt(lg.hA)} ／ ${esc(label('B'))} +${fmt(lg.hB)}（点数×0.25、最大1,250）</div>${hpRow()}`:`<div class="dmg">${lg.win?`<span style="color:${TEAM[lg.win].color}">${esc(label(lg.win))}</span> の勝ち！ ${esc(label(lg.win==='A'?'B':'A'))} に <span style="color:var(--acc)">${fmt(lg.dmg)}</span> ダメージ（×${lg.m}）`:'同点：ダメージなし'}</div>
       <div class="place">${esc(label('A'))} ${fmt(lg.A)} 点 ／ ${esc(label('B'))} ${fmt(lg.B)} 点</div>${hpRow()}`;
   }else head=`<div class="num">${me?fmt(me.pts)+' 点':'予想なし'}</div><div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>`;
   $('panel').innerHTML=`${head}${L.desc?`<div class="place">正解：${esc(L.desc)}</div>`:''}${table}
@@ -712,7 +833,7 @@ function renderResultPanel(){
 async function next(){
   if(!isHost()||room.status!=='result'||hostBusy)return;
   if(isOver()){update(roomRef(),{status:'final'});return}
-  const r=room.round,t=room.settings?.time||0;
+  const r=room.round,t=S().maxTime;
   hostBusy=true;
   try{
     if(!room.locs[r+1]){if($('next')){$('next').disabled=true;$('next').textContent='お題を準備しています…'}await set(roomRef(`locs/${r+1}`),await findPano())}
@@ -723,7 +844,7 @@ async function next(){
 function winnerTeam(){const h=room.hp||{};return h.A===h.B?'':h.A>h.B?'A':'B'}
 function showFinal(){
   clearInterval(tId);
-  for(const id of['hud','compass','mapBtn','tools','wait','duel'])$(id).hidden=true;
+  for(const id of['hud','top','mapBtn','tools','wait'])$(id).hidden=true;showDuel(false);
   clearMarks();
   const g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   const b=new google.maps.LatLngBounds();
@@ -739,7 +860,9 @@ function award(){
   else{const played=players().filter(p=>(tot[p.id]||0)>0||p.id===uid);
     if(played.length>1&&played.every(p=>(tot[p.id]||0)<=mine)){won=true;gain+=200}}
   awarded[gid]=gain;
-  update(ref(db,`profiles/${uid}`),{xp:(prof.xp||0)+gain,games:(prof.games||0)+1,wins:(prof.wins||0)+(won?1:0),best:isDuel()?(prof.best||0):Math.max(prof.best||0,mine),lastGame:gid}).catch(()=>{});
+  const k=rkey(S()),st=prof.stats?.[k]||{};
+  update(ref(db,`profiles/${uid}`),{xp:(prof.xp||0)+gain,games:(prof.games||0)+1,wins:(prof.wins||0)+(won?1:0),best:isDuel()?(prof.best||0):Math.max(prof.best||0,mine),lastGame:gid,
+    [`stats/${k}`]:{games:(st.games||0)+1,wins:(st.wins||0)+(won?1:0),best:isDuel()?(st.best||0):Math.max(st.best||0,mine),duels:(st.duels||0)+(isDuel()?1:0),duelWins:(st.duelWins||0)+(isDuel()&&won?1:0)}}).catch(()=>{});
 }
 function renderFinalPanel(){
   const tot=totals(),gain=awarded[room.gameId];
@@ -748,7 +871,7 @@ function renderFinalPanel(){
     const w=winnerTeam();
     head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' の勝ち！':'引き分け'}</div>${hpRow()}`;
     const lg=room.log||{};
-    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>ラウンド${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
+    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>ラウンド${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.heal?`<span style="color:var(--ok)">回復 +${fmt(x.hA)} / +${fmt(x.hB)}</span>`:x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
   }else{
     const rows=players().filter(p=>p.online||tot[p.id]).sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
     head=room.solo?`<div class="num">${fmt(tot[uid])} 点</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} の勝ち！</div>`;
@@ -770,9 +893,9 @@ $('closeMap').onclick=()=>$('gbox').classList.remove('open');
 $('gbig').onclick=()=>{sizeIx++;applySize()};
 $('gsmall').onclick=()=>{sizeIx--;applySize()};
 $('gpin').onclick=()=>{const on=$('gbox').classList.toggle('pin');$('gpin').classList.toggle('on',on);store.set('jp-sv-pin',on?'1':'0')};
-$('zin').onclick=()=>pano.setZoom(Math.min(4,(pano.getZoom()||0)+1));
-$('zout').onclick=()=>pano.setZoom(Math.max(0,(pano.getZoom()||0)-1));
-const moveOK=()=>room?.status==='play'&&room.settings?.mode==='move';
+$('zin').onclick=()=>rules.zoom&&pano.setZoom(Math.min(4,(pano.getZoom()||0)+1));
+$('zout').onclick=()=>rules.zoom&&pano.setZoom(Math.max(0,(pano.getZoom()||0)-1));
+const moveOK=()=>room?.status==='play'&&S().move;
 function goBack(){if(moveOK()&&pano.getPano()!==startId){undoing=true;hist=[startId];pano.setPano(startId)}}
 function undo(){if(!moveOK()||hist.length<2)return;hist.pop();undoing=true;pano.setPano(hist[hist.length-1])}
 $('back').onclick=goBack;$('undo').onclick=undo;
