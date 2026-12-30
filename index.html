@@ -31,10 +31,48 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #tape span.N{color:#ff8a73;opacity:1}
 #cstrip::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:5px solid transparent;border-top-color:#ffd24a}
 #tpill{background:var(--panel);color:#fff;border-radius:16px;padding:3px 16px;text-align:center;line-height:1.2;border:2px solid rgba(255,255,255,.25)}
-#tleft{display:block;font-size:20px;font-weight:800}
+#tleft{display:block;font-size:20px;font-weight:800;position:relative;letter-spacing:.5px}
 #tleft:empty{display:none}
 #tpill.low{border-color:#ff8a73}#tpill.low #tleft{color:#ff8a73}
-#rinfo{display:block;font-size:11px;opacity:.85}
+#tpill{position:relative;width:116px;height:38px;padding:0;display:grid;place-items:center;border:0;border-radius:19px}
+#tring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tring rect{fill:none;stroke-width:3.5;stroke-linecap:round}
+#tring .bg{stroke:rgba(255,255,255,.18)}
+#tring .fg{stroke:#8a6cff;transition:stroke-dashoffset .25s linear}
+#tpill.low #tring .fg{stroke:#ff8a73}
+#rinfo{font-size:11px;font-weight:800;letter-spacing:.6px;color:#fff;background:var(--panel);border-radius:8px;padding:1px 10px}
+#rinfo:empty{display:none}
+#tools button.on{background:var(--acc)}
+#tools button.on svg{fill:rgba(255,255,255,.25)}
+/* 設定とチャット */
+.pop{position:fixed;left:68px;z-index:6;background:var(--panel);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:13px;width:min(260px,calc(100vw - 80px))}
+.pop h4{margin:0 0 6px;font-size:13px;letter-spacing:.5px}
+.pop .tg{min-height:34px;font-size:13px}
+.pop .seg2{display:flex;gap:4px;margin:4px 0 8px}
+.pop .seg2 button{flex:1;min-height:30px;padding:0;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border:0}
+.pop .seg2 button.on{background:var(--acc)}
+.pop .keys{opacity:.75;font-size:12px;line-height:1.6;margin-top:6px}
+#setPop{bottom:24px;z-index:8}
+@media(max-width:700px){.pcOnly{display:none!important}}
+#chatDock{position:fixed;left:68px;bottom:24px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;width:min(280px,calc(100vw - 80px))}
+#chatDock>*{pointer-events:auto}
+#feed{display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+.bub{display:flex;align-items:center;gap:6px;background:rgba(20,20,20,.78);color:#fff;border-radius:14px;padding:4px 10px 4px 4px;font-size:13px;max-width:100%;animation:bin .2s ease-out;word-break:break-word}
+.bub .av{width:24px;height:24px;font-size:11px;border-width:2px;flex:none}
+.bub b{font-size:12px;opacity:.8;margin-right:2px;white-space:nowrap}
+.bub.emo span{font-size:26px;line-height:1}
+.bub.out{opacity:0;transition:opacity .6s}
+@keyframes bin{from{transform:translateY(8px);opacity:0}}
+#chatPop{position:static;width:100%}
+#stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}
+#stamps button{min-height:36px;padding:0;font-size:20px;background:rgba(255,255,255,.1);border:0}
+#chatForm{display:flex;gap:4px}
+#chatForm input{flex:1;min-width:0;min-height:34px;margin:0;font-size:14px}
+#chatForm button{min-height:34px;padding:0 10px;font-size:13px}
+body.nocompass #cstrip{display:none}
+body.res #tools{bottom:auto;top:96px;z-index:6}
+body.res #chatDock{bottom:auto;top:96px;flex-direction:column-reverse}
+body.res #feed{flex-direction:column-reverse}
 /* 左上・右上：対戦する人 */
 .corner{position:fixed;top:12px;z-index:3;display:flex;align-items:center;gap:8px;width:min(34vw,380px)}
 #pA{left:12px}#pB{right:12px;flex-direction:row-reverse}
@@ -55,7 +93,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 .hp{height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
 .hp i{display:block;height:100%;transition:width .6s}
 #tools{position:fixed;left:10px;bottom:24px;z-index:3;display:grid;gap:8px}
-#tools button{width:48px;height:48px;padding:0;background:var(--panel);color:#fff;font-size:20px;display:grid;place-items:center}
+#tools button{width:48px;height:48px;padding:0;border-radius:50%;background:var(--panel);color:#fff;font-size:20px;display:grid;place-items:center}
 #tools button[hidden]{display:none}
 #tools button svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #wait{position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel);color:#fff;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
@@ -179,28 +217,48 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <div id="lock"></div>
 
 <div id="hud" hidden>
-  <div>ラウンド<b id="rnd">1</b></div>
-  <div id="scoreBox">スコア<b id="tot">0</b></div>
+  <div>ROUND<b id="rnd">1</b></div>
+  <div id="scoreBox">SCORE<b id="tot">0</b></div>
 </div>
 <div class="corner A" id="pA" hidden></div>
 <div class="corner B" id="pB" hidden></div>
 <div id="top" hidden>
   <div id="cstrip"><div id="tape"></div></div>
-  <div id="tpill" hidden><b id="tleft"></b><small id="rinfo"></small></div>
+  <div id="tpill" hidden><svg id="tring" viewBox="0 0 116 38" aria-hidden="true"><rect class="bg" x="1.75" y="1.75" width="112.5" height="34.5" rx="17.25"/><rect class="fg" id="tfg" x="1.75" y="1.75" width="112.5" height="34.5" rx="17.25" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><b id="tleft"></b></div>
+  <div id="rinfo"></div>
 </div>
 <div id="wait" hidden></div>
 <div id="tools" hidden>
-  <button id="zin" title="ズームイン">＋</button>
-  <button id="zout" title="ズームアウト">－</button>
-  <button id="undo" title="ひとつ戻る（Z）"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
-  <button id="back" title="スタート地点に戻る（R）"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+  <button id="zin" title="Zoom in">＋</button>
+  <button id="zout" title="Zoom out">－</button>
+  <button id="undo" title="Undo move (Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button id="cp" title="Set checkpoint (C)"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></button>
+  <button id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  <button id="back" title="Return to start (R)"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+  <button id="chatBtn" title="Stamps & chat (T)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></button>
 </div>
-<button id="mapBtn" hidden title="地図を開く"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button>
+<div class="pop" id="setPop" hidden>
+  <h4>SETTINGS</h4>
+  <label class="tg"><span>Show compass</span><input type="checkbox" id="optCompass"></label>
+  <label class="tg pcOnly"><span>Keep map open</span><input type="checkbox" id="optPin"></label>
+  <label class="tg"><span>Show chat</span><input type="checkbox" id="optChat"></label>
+  <div class="pcOnly">Map size</div>
+  <div class="seg2 pcOnly" id="optSize"><button data-i="0">S</button><button data-i="1">M</button><button data-i="2">L</button><button data-i="3">XL</button></div>
+  <div class="keys pcOnly">Space: Guess / Next<br>Z: Undo move ・ R: Return to start<br>C: Checkpoint ・ T: Chat</div>
+</div>
+<div id="chatDock" hidden>
+  <div id="feed"></div>
+  <div class="pop" id="chatPop" hidden>
+    <div id="stamps"></div>
+    <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="60" placeholder="Message" enterkeyhint="send"><button class="go" type="submit">Send</button></form>
+  </div>
+</div>
+<button id="mapBtn" hidden title="Open map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button>
 <div id="gbox" hidden>
-  <div id="gctl"><button id="gbig" title="地図を大きく">⤢</button><button id="gsmall" title="地図を小さく">⤡</button><button id="gpin" title="広げたままにする">📌</button></div>
-  <button id="closeMap">風景に戻る</button>
+  <div id="gctl"><button id="gbig" title="Bigger map">⤢</button><button id="gsmall" title="Smaller map">⤡</button><button id="gpin" title="Keep map open">📌</button></div>
+  <button id="closeMap">Back to view</button>
   <div class="mapwrap"><div id="gmap"></div></div>
-  <button class="go" id="go" disabled>地図にピンを置く</button>
+  <button class="go" id="go" disabled>Place your pin on the map</button>
 </div>
 <div id="panel" hidden></div>
 
@@ -265,7 +323,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <label class="tg duelOnly"><span>回復なし</span><input type="checkbox" id="sNoHeal"></label>
       <div class="st duelOnly" id="healRow"><span>回復ラウンド（何ラウンドごと）</span><div class="step"><button data-k="healEvery" data-d="-1" aria-label="減らす">−</button><b id="vHeal"></b><button data-k="healEvery" data-d="1" aria-label="増やす">＋</button></div></div>
     </div>
-    <div class="card sl"><div class="row2"><span>予想後のタイマー</span><b id="vAfter"></b></div><input type="range" id="sAfter" min="0" max="60" step="5"></div>
+    <div class="card sl"><div class="row2"><span>予想後のタイマー</span><b id="vAfter"></b></div><input type="range" id="sAfter" min="0" max="60" step="5"><div class="lab" id="afterNote" hidden style="margin:2px 0 0">ラウンドの制限時間があるときは使いません</div></div>
     <div class="card sl"><div class="row2"><span>ラウンドの制限時間</span><b id="vMaxT"></b></div><input type="range" id="sMaxT" min="0" max="600" step="30"></div>
     <div class="card sl duelOnly"><div class="row2"><span>最大ラウンド数</span><b id="vRounds"></b></div><input type="range" id="sRounds" min="0" max="30" step="1"></div>
     <div class="card duelOnly">
@@ -327,7 +385,7 @@ const FIREBASE_CONFIG = {
 
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getDatabase,ref,set,get,update,remove,onValue,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {getDatabase,ref,set,get,update,remove,onValue,onDisconnect,serverTimestamp,push} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ---------- 定数 ----------
 const ROUNDS=5,MAX=5000,HP0=6000,HEAL_RATE=0.25,HEAL_MAX=1250,SAFETY_ROUNDS=100,JAPAN={lat:36.5,lng:137.5};
@@ -336,7 +394,7 @@ const LIM={healEvery:[2,20],hp:[500,30000],inc:[0,5],free:[0,30],hpA:[100,30000]
 const RNAME={move:'移動あり',nomove:'移動なし',nmpz:'見回しもズームもなし',other:'その他'};
 const rkey=s=>s.move&&s.pan&&s.zoom?'move':!s.move&&s.pan&&s.zoom?'nomove':!s.move&&!s.pan&&!s.zoom?'nmpz':'other';
 const COLORS=['#ff5a3c','#2f6fdf','#e0a800','#9b4dd6','#e64a9b','#14a3a3','#7a5c3c','#5a6b7a'];
-const TEAM={A:{name:'青チーム',color:'#2f6fdf'},B:{name:'赤チーム',color:'#ff5a3c'}};
+const TEAM={A:{name:'青チーム',en:'Blue Team',color:'#2f6fdf'},B:{name:'赤チーム',en:'Red Team',color:'#ff5a3c'}};
 const AREAS=[
  [41.4,45.4,139.8,145.5,3],[37.0,41.5,139.5,141.9,3],[34.6,37.9,136.7,140.9,4],
  [33.5,36.3,134.2,136.9,3],[34.0,35.6,130.9,134.4,2],[32.8,34.4,132.4,134.8,1.5],
@@ -503,7 +561,7 @@ $('logoutBtn').onclick=async()=>{if(code)await leaveRoom();$('prof').hidden=true
 let sv,pano,gmap,guessMarker,marks=[],hist=[],undoing=false,startId=null,sizeIx=+(store.get('jp-sv-size')??1);
 // 方位バー（1度あたり PX ピクセル）
 const PX=1.6;
-{const D={0:'北',45:'北東',90:'東',135:'南東',180:'南',225:'南西',270:'西',315:'北西'};let h='';
+{const D={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};let h='';
  for(let d=-180;d<=540;d+=15){const k=((d%360)+360)%360;h+=D[k]!==undefined?`<span class="${k===0?'N':''}" style="left:${d*PX}px">${D[k]}</span>`:`<span class="t${k%45===0?' m':''}" style="left:${d*PX}px"></span>`}
  $('tape').innerHTML=h}
 function applySize(){
@@ -597,7 +655,10 @@ for(const r of document.querySelectorAll('input[name=mode]'))r.onchange=()=>setS
 for(const [id,k] of [['sMove','move'],['sPan','pan'],['sZoom','zoom'],['sNoHeal','noHeal'],['sIndiv','indiv']])$(id).onchange=()=>setS({[k]:$(id).checked});
 const fmtSec=v=>v?(v>=60?`${v/60|0}分${v%60?v%60+'秒':''}`:v+'秒'):'';
 const SL={sAfter:['after','vAfter',v=>v?fmtSec(v):'なし'],sMaxT:['maxTime','vMaxT',v=>v?fmtSec(v):'制限なし'],sRounds:['maxRounds','vRounds',v=>v?v+'ラウンド':'無制限']};
-for(const [id,[k,out,f]] of Object.entries(SL)){$(id).oninput=()=>$(out).textContent=f(+$(id).value);$(id).onchange=()=>setS({[k]:+$(id).value})}
+for(const [id,[k,out,f]] of Object.entries(SL)){
+  $(id).oninput=()=>{const v=+$(id).value;$(out).textContent=f(v);if(id==='sMaxT'&&v>0){$('sAfter').value=0;$('vAfter').textContent=SL.sAfter[2](0)}};
+  $(id).onchange=()=>{const v=+$(id).value;setS(id==='sMaxT'&&v>0?{maxTime:v,after:0}:{[k]:v})};
+}
 for(const b of document.querySelectorAll('.step button'))b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k],v=Math.round((S()[k]+(+b.dataset.d))*100)/100;setS({[k]:Math.max(lo,Math.min(hi,v))})};
 $('indivBox').onchange=e=>{const t=e.target.dataset.t;if(!t)return;const [lo,hi]=LIM['hp'+t];setS({['hp'+t]:Math.max(lo,Math.min(hi,Math.round(+e.target.value||0)))})};
 $('toA').onclick=()=>update(roomRef(`players/${uid}`),{team:'A'});
@@ -612,7 +673,7 @@ const pOf=id=>profs[id]||room?.players?.[id]||{name:'?'};
 const nameOf=id=>pOf(id).name||'?';
 const teamOf=id=>room?.players?.[id]?.team;
 const colorOf=id=>{if(isDuel()&&TEAM[teamOf(id)])return TEAM[teamOf(id)].color;const i=players().findIndex(p=>p.id===id);return COLORS[Math.max(0,i)%COLORS.length]};
-const label=t=>{if(gm()==='duel'){const p=players().find(p=>p.team===t);return p?nameOf(p.id):TEAM[t].name}return TEAM[t].name};
+const label=t=>{if(gm()==='duel'){const p=players().find(p=>p.team===t);return p?nameOf(p.id):TEAM[t].en}return TEAM[t].en};
 const fighters=()=>players().filter(p=>p.team==='A'||p.team==='B');
 const canGuess=()=>room?.status==='play'&&!guesses(room.round)[uid]&&(!isDuel()||!!TEAM[teamOf(uid)]);
 const totals=()=>{const t={};for(const p of players())t[p.id]=0;for(let r=0;r<=room.round;r++)for(const [id,g] of Object.entries(guesses(r)))t[id]=(t[id]||0)+(g.pts||0);return t};
@@ -620,15 +681,15 @@ function watchProfiles(){for(const p of players())if(!profSubs[p.id])profSubs[p.
 
 // ---------- 画面の切り替え ----------
 const showDuel=v=>{$('pA').hidden=$('pB').hidden=!v;document.body.classList.toggle('duel',!!v)};
-function hideGame(){for(const id of['hud','top','mapBtn','tools','wait','panel','gbox'])$(id).hidden=true;showDuel(false)}
+function hideGame(){for(const id of['hud','top','mapBtn','tools','wait','panel','gbox'])$(id).hidden=true;showDuel(false);closePops()}
 function playUI(){
   for(const id of['top','mapBtn'])$(id).hidden=false;$('hud').hidden=isDuel();
   const s=S();
-  $('tools').hidden=!s.move&&!s.zoom;$('zin').hidden=$('zout').hidden=!s.zoom;$('undo').hidden=$('back').hidden=!s.move;
+  $('tools').hidden=false;$('gear').hidden=false;$('zin').hidden=$('zout').hidden=!s.zoom;$('undo').hidden=$('back').hidden=$('cp').hidden=!s.move;
   showDuel(isDuel());
 }
 function render(){
-  watchProfiles();
+  watchProfiles();renderChat();
   const st=room.status,r=room.round,g=room.gameId||'';
   if(st==='lobby'){
     hideGame();
@@ -642,7 +703,7 @@ function render(){
   if(st==='play'){if(fresh||shownStatus!=='play'||shownRound!==r)startRound();renderPlay()}
   else if(st==='result'){if(fresh||shownStatus!=='result'||shownRound!==r)showResult();else renderResultPanel()}
   else if(st==='final'){if(fresh||shownStatus!=='final')showFinal();else renderFinalPanel()}
-  shownStatus=st;shownRound=r;shownGame=g;
+  shownStatus=st;shownRound=r;shownGame=g;renderChat();
 }
 function li(p){
   const pr=pOf(p.id);
@@ -672,6 +733,7 @@ function renderSettings(host,m,on){
   const k=rkey(s);for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===k;
   $('sMove').checked=s.move;$('sPan').checked=s.pan;$('sZoom').checked=s.zoom;$('sNoHeal').checked=s.noHeal;$('sIndiv').checked=s.indiv;
   for(const [id,[key,out,f]] of Object.entries(SL)){put(id,s[key]);$(out).textContent=f(s[key])}
+  $('sAfter').disabled=!host||s.maxTime>0;$('afterNote').hidden=!(s.maxTime>0);
   for(const el of document.querySelectorAll('.duelOnly'))el.hidden=m==='classic';
   $('healRow').hidden=m==='classic'||s.noHeal;$('vHeal').textContent=s.healEvery;
   $('vHp').textContent=fmt(s.hp);$('vInc').textContent='+'+s.inc;$('vFree').textContent=s.free;
@@ -700,7 +762,7 @@ async function startGame(){
     const n=m==='classic'?ROUNDS:2,locs=[];
     for(let i=0;i<n;i++)locs.push(await findPano());
     const s=S(),t=s.maxTime,init=s.indiv?{A:s.hpA,B:s.hpB}:{A:s.hp,B:s.hp};
-    await update(roomRef(),{locs,round:0,guesses:null,log:null,mult:null,
+    await update(roomRef(),{locs,round:0,guesses:null,log:null,mult:null,chat:null,
       hp:m==='classic'?null:{...init},init:m==='classic'?null:init,
       gameId:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,status:'play',roundEnd:t?now()+t*1000+3000:0,cut:0});
   }catch(e){hostMsg=e.message;try{await update(roomRef(),{status:'lobby'})}catch(_){}}
@@ -711,7 +773,7 @@ $('start').onclick=startGame;
 function startRound(){
   const L=room.locs[room.round];
   clearMarks();myPin=null;$('panel').hidden=true;
-  startId=L.pano;hist=[];undoing=false;
+  startId=L.pano;hist=[];undoing=false;setCp(null);closePops();
   applyRules(S());
   pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(0);
   const g=$('gbox');g.hidden=false;g.classList.remove('full','open');
@@ -723,11 +785,11 @@ function startRound(){
 }
 function renderDuelBar(){
   if(!isDuel())return;
-  const hp=room.hp||initHP(),ini=initHP(),r=room.round,mx=isHeal(r)?'回復':'×'+multOf(r);
+  const hp=room.hp||initHP(),ini=initHP(),r=room.round,mx=isHeal(r)?'HEAL':'×'+multOf(r);
   for(const t of['A','B']){
     const ps=fighters().filter(p=>p.team===t),solo=gm()==='duel';
     const face=(solo?ps.slice(0,1):ps.slice(0,3)).map(p=>avatar(pOf(p.id),'',TEAM[t].color)).join('')||avatar({name:'?'},'',TEAM[t].color);
-    const nm=solo&&ps[0]?esc(nameOf(ps[0].id))+`<span class="lv">Lv${lvOf(pOf(ps[0].id).xp)}</span>`:`${TEAM[t].name}・${ps.length}人`;
+    const nm=solo&&ps[0]?esc(nameOf(ps[0].id))+`<span class="lv">Lv${lvOf(pOf(ps[0].id).xp)}</span>`:`${TEAM[t].en} · ${ps.length}`;
     $('p'+t).innerHTML=`<div class="face">${face}</div><div class="col"><div class="bar"><i style="width:${Math.min(100,Math.max(0,hp[t])/ini[t]*100)}%"></i><b>${fmt(hp[t])}</b></div><div class="meta"><span>${nm}</span><span class="x">${mx}</span></div></div>`;
   }
 }
@@ -737,11 +799,11 @@ function renderPlay(){
   renderDuelBar();
   const mine=gs[uid],spect=isDuel()&&!TEAM[teamOf(uid)];
   $('wait').hidden=!spect&&!mine&&done===0;
-  $('wait').textContent=spect?'観戦中です':mine?`ほかの人の予想を待っています（${done}/${act.length}）`:`${done}人が予想しました`;
+  $('wait').textContent=spect?'Spectating':mine?`Waiting for other players (${done}/${act.length})`:`${done} player${done>1?'s':''} guessed`;
   $('go').hidden=spect;setGo();
   if(isHost()){
     if(act.length&&done>=act.length)toResult();
-    else if(done>0&&room.cut!==r+1&&S().after>0){
+    else if(done>0&&room.cut!==r+1&&S().after>0&&!S().maxTime){
       // 最初の予想が出たら、残りの人は「予想後のタイマー」の秒数
       const end=now()+S().after*1000;
       update(roomRef(),(!room.roundEnd||room.roundEnd>end)?{roundEnd:end,cut:r+1}:{cut:r+1});
@@ -752,16 +814,18 @@ function renderPlay(){
 function setGo(){
   const mine=room&&guesses(room.round)[uid];
   $('go').disabled=!myPin||!!mine;
-  $('go').textContent=mine?'予想しました':myPin?'予想する':'地図にピンを置く';
+  $('go').textContent=mine?'Guessed':myPin?'Guess':'Place your pin on the map';
 }
 function startTimer(){
   clearInterval(tId);const end=timerEnd=room.roundEnd||0;
-  $('rinfo').textContent=isDuel()?`ラウンド ${room.round+1}${isHeal(room.round)?' ・回復ラウンド':' ・×'+multOf(room.round)}`:'';$('tleft').textContent='';$('tpill').classList.remove('low');
+  $('rinfo').textContent=isDuel()?`ROUND ${room.round+1} · ${isHeal(room.round)?'HEALING ROUND':'×'+multOf(room.round)}`:'';$('tleft').textContent='';$('tpill').classList.remove('low');$('tfg').style.strokeDashoffset=0;
+  const s0=S(),total=(room.cut===room.round+1&&!s0.maxTime?s0.after:s0.maxTime)||Math.max(1,(end-now())/1000);
   $('tpill').hidden=!end&&!isDuel();if(!end)return;
   const tick=()=>{
     if(!room||room.status!=='play'){clearInterval(tId);return}
     const s=Math.max(0,Math.ceil((end-now())/1000));
-    $('tleft').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('tpill').classList.toggle('low',s<=15);
+    $('tleft').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;$('tpill').classList.toggle('low',s<=10);
+    $('tfg').style.strokeDashoffset=100-Math.max(0,Math.min(1,(end-now())/1000/total))*100;
     if(s<=0){
       if(myPin&&canGuess())submit();
       if(isHost()&&now()>end+1500){clearInterval(tId);toResult()}
@@ -818,15 +882,15 @@ const isOver=()=>{if(!isDuel())return room.round+1>=ROUNDS;const mr=S().maxRound
 function renderResultPanel(){
   const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals();
   const rows=(isDuel()?fighters():players()).map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
-  const table=`<table>${rows.map(({p,g})=>`<tr><td><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td>${isDuel()?'':`<td class="r">計 ${fmt(tot[p.id])}</td>`}</tr>`).join('')}</table>`;
+  const table=`<table>${rows.map(({p,g})=>`<tr><td><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td>${isDuel()?'':`<td class="r">Total ${fmt(tot[p.id])}</td>`}</tr>`).join('')}</table>`;
   let head;
   if(isDuel()){
     const lg=room.log?.[r]||{};
-    head=lg.heal?`<div class="dmg" style="color:var(--ok)">回復ラウンド！</div><div class="place">${esc(label('A'))} +${fmt(lg.hA)} ／ ${esc(label('B'))} +${fmt(lg.hB)}（点数×0.25、最大1,250）</div>${hpRow()}`:`<div class="dmg">${lg.win?`<span style="color:${TEAM[lg.win].color}">${esc(label(lg.win))}</span> の勝ち！ ${esc(label(lg.win==='A'?'B':'A'))} に <span style="color:var(--acc)">${fmt(lg.dmg)}</span> ダメージ（×${lg.m}）`:'同点：ダメージなし'}</div>
-      <div class="place">${esc(label('A'))} ${fmt(lg.A)} 点 ／ ${esc(label('B'))} ${fmt(lg.B)} 点</div>${hpRow()}`;
-  }else head=`<div class="num">${me?fmt(me.pts)+' 点':'予想なし'}</div><div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>`;
-  $('panel').innerHTML=`${head}${L.desc?`<div class="place">正解：${esc(L.desc)}</div>`:''}${table}
-    ${isHost()?`<button class="go" id="next">${isOver()?'最終結果を見る':'次のラウンドへ'}</button>`:`<div class="place" style="margin-top:10px">ホストが次へ進むのを待っています…</div>`}`;
+    head=lg.heal?`<div class="dmg" style="color:var(--ok)">Healing round!</div><div class="place">${esc(label('A'))} +${fmt(lg.hA)} / ${esc(label('B'))} +${fmt(lg.hB)} (score ×0.25, max 1,250)</div>${hpRow()}`:`<div class="dmg">${lg.win?`<span style="color:${TEAM[lg.win].color}">${esc(label(lg.win))}</span> wins the round! ${esc(label(lg.win==='A'?'B':'A'))} takes <span style="color:var(--acc)">${fmt(lg.dmg)}</span> damage (×${lg.m})`:'Tie: no damage'}</div>
+      <div class="place">${esc(label('A'))} ${fmt(lg.A)} pts / ${esc(label('B'))} ${fmt(lg.B)} pts</div>${hpRow()}`;
+  }else head=`<div class="num">${me?fmt(me.pts)+' pts':'No guess'}</div><div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>`;
+  $('panel').innerHTML=`${head}${L.desc?`<div class="place">Answer: ${esc(L.desc)}</div>`:''}${table}
+    ${isHost()?`<button class="go" id="next">${isOver()?'View final results':'Next round'}</button>`:`<div class="place" style="margin-top:10px">Waiting for the host…</div>`}`;
   $('panel').hidden=false;
   if($('next'))$('next').onclick=next;
 }
@@ -836,9 +900,9 @@ async function next(){
   const r=room.round,t=S().maxTime;
   hostBusy=true;
   try{
-    if(!room.locs[r+1]){if($('next')){$('next').disabled=true;$('next').textContent='お題を準備しています…'}await set(roomRef(`locs/${r+1}`),await findPano())}
+    if(!room.locs[r+1]){if($('next')){$('next').disabled=true;$('next').textContent='Loading next location…'}await set(roomRef(`locs/${r+1}`),await findPano())}
     await update(roomRef(),{round:r+1,status:'play',roundEnd:t?now()+t*1000+2000:0,cut:0});
-  }catch(e){if($('next')){$('next').disabled=false;$('next').textContent='もう一度試す'}}
+  }catch(e){if($('next')){$('next').disabled=false;$('next').textContent='Try again'}}
   hostBusy=false;
 }
 function winnerTeam(){const h=room.hp||{};return h.A===h.B?'':h.A>h.B?'A':'B'}
@@ -869,17 +933,17 @@ function renderFinalPanel(){
   let head,table;
   if(isDuel()){
     const w=winnerTeam();
-    head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' の勝ち！':'引き分け'}</div>${hpRow()}`;
+    head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' wins!':'Draw'}</div>${hpRow()}`;
     const lg=room.log||{};
-    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>ラウンド${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.heal?`<span style="color:var(--ok)">回復 +${fmt(x.hA)} / +${fmt(x.hB)}</span>`:x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
+    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>Round ${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.heal?`<span style="color:var(--ok)">Heal +${fmt(x.hA)} / +${fmt(x.hB)}</span>`:x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
   }else{
     const rows=players().filter(p=>p.online||tot[p.id]).sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
-    head=room.solo?`<div class="num">${fmt(tot[uid])} 点</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} の勝ち！</div>`;
-    table=room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}位 ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> 点</td></tr>`).join('')}</table>`;
+    head=room.solo?`<div class="num">${fmt(tot[uid])} pts</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} wins!</div>`;
+    table=room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}. ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> pts</td></tr>`).join('')}</table>`;
   }
-  $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP ・ レベル ${lvOf(prof?.xp)}</div>`:''}${table}
-    ${isHost()?`<button class="go" id="again">もう一度あそぶ</button><br>${room.solo?'':'<button class="link" id="toLobby">ルールを変える</button>'}`:'<div class="place" style="margin-top:10px">ホストの操作を待っています…</div>'}
-    <br><button class="link" id="toHome">ホームに戻る</button>`;
+  $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP · Level ${lvOf(prof?.xp)}</div>`:''}${table}
+    ${isHost()?`<button class="go" id="again">Play again</button><br>${room.solo?'':'<button class="link" id="toLobby">Change rules</button>'}`:'<div class="place" style="margin-top:10px">Waiting for the host…</div>'}
+    <br><button class="link" id="toHome">Back to home</button>`;
   $('panel').hidden=false;
   if($('again'))$('again').onclick=startGame;
   if($('toLobby'))$('toLobby').onclick=()=>update(roomRef(),{status:'lobby',guesses:null,log:null});
@@ -899,6 +963,60 @@ const moveOK=()=>room?.status==='play'&&S().move;
 function goBack(){if(moveOK()&&pano.getPano()!==startId){undoing=true;hist=[startId];pano.setPano(startId)}}
 function undo(){if(!moveOK()||hist.length<2)return;hist.pop();undoing=true;pano.setPano(hist[hist.length-1])}
 $('back').onclick=goBack;$('undo').onclick=undo;
+// チェックポイント：1回目で記録、2回目でそこへ戻る（その場で押すと消す）
+let cpId=null;
+function setCp(id){cpId=id;$('cp').classList.toggle('on',!!id);$('cp').title=id?'Return to checkpoint (C)':'Set checkpoint (C)'}
+function checkpoint(){if(!moveOK())return;const id=pano.getPano();if(!cpId)setCp(id);else if(id===cpId)setCp(null);else pano.setPano(cpId)}
+$('cp').onclick=checkpoint;
+
+// ---------- 設定（この端末に保存） ----------
+function closePops(){$('setPop').hidden=$('chatPop').hidden=true;$('gear').classList.remove('on');$('chatBtn').classList.remove('on')}
+function applyOpts(){
+  document.body.classList.toggle('nocompass',store.get('jp-opt-compass')==='0');
+  $('optCompass').checked=store.get('jp-opt-compass')!=='0';
+  $('optPin').checked=$('gbox').classList.contains('pin');
+  $('optChat').checked=store.get('jp-opt-chat')!=='0';
+  for(const b of $('optSize').children)b.classList.toggle('on',+b.dataset.i===sizeIx);
+  if(store.get('jp-opt-chat')==='0')$('feed').innerHTML='';
+}
+$('gear').onclick=()=>{const open=$('setPop').hidden;closePops();if(open){$('setPop').hidden=false;$('gear').classList.add('on');applyOpts()}};
+$('optCompass').onchange=()=>{store.set('jp-opt-compass',$('optCompass').checked?'1':'0');applyOpts()};
+$('optChat').onchange=()=>{store.set('jp-opt-chat',$('optChat').checked?'1':'0');applyOpts()};
+$('optPin').onchange=()=>{if($('gbox').classList.contains('pin')!==$('optPin').checked)$('gpin').click();applyOpts()};
+for(const b of $('optSize').children)b.onclick=()=>{sizeIx=+b.dataset.i;applySize();applyOpts()};
+applyOpts();
+
+// ---------- スタンプとチャット ----------
+const STAMPS=['👍','👏','😂','😮','😭','🔥','🤔','😎','😡','🙏','💯','GG'];
+$('stamps').innerHTML=STAMPS.map(x=>`<button type="button">${x}</button>`).join('');
+let lastSend=0,chatSeen=null,chatGame=null;
+async function sendChat(t,emo){
+  t=String(t).trim().slice(0,60);if(!t||!code||now()-lastSend<800)return;lastSend=now();
+  try{await push(roomRef('chat'),{u:uid,t,e:emo?1:0,at:serverTimestamp()})}catch(_){}
+}
+for(const b of $('stamps').children)b.onclick=()=>{sendChat(b.textContent,true);closePops()};
+$('chatForm').onsubmit=e=>{e.preventDefault();sendChat($('chatIn').value,false);$('chatIn').value='';$('chatIn').blur();closePops()};
+$('chatBtn').onclick=()=>{const open=$('chatPop').hidden;closePops();if(open){$('chatPop').hidden=false;$('chatBtn').classList.add('on');if(!isMobile())$('chatIn').focus()}};
+function renderChat(){
+  const inGame=!!room&&!room.solo&&['play','result','final'].includes(room.status);
+  $('chatDock').hidden=!inGame;$('chatBtn').hidden=!inGame;if(!inGame){$('chatPop').hidden=true}
+  // 結果画面ではチャットのボタンだけを左上に出す
+  const res=inGame&&room.status!=='play';document.body.classList.toggle('res',res);
+  if(res){$('tools').hidden=false;for(const b of $('tools').children)b.hidden=b.id!=='chatBtn';$('setPop').hidden=true}
+  const c=room?.chat||{},ks=Object.keys(c).sort();
+  // 部屋に入った時点のメッセージは表示しない
+  if(chatSeen===null||chatGame!==code){chatSeen=new Set(ks);chatGame=code;return}
+  for(const k of ks){
+    if(chatSeen.has(k))continue;chatSeen.add(k);
+    if(!inGame||store.get('jp-opt-chat')==='0')continue;
+    const m=c[k],el=document.createElement('div');
+    el.className='bub'+(m.e?' emo':'');
+    el.innerHTML=`${avatar(pOf(m.u),'',colorOf(m.u))}<b>${esc(nameOf(m.u))}</b><span>${esc(m.t)}</span>`;
+    $('feed').appendChild(el);
+    while($('feed').children.length>5)$('feed').firstChild.remove();
+    setTimeout(()=>el.classList.add('out'),6000);setTimeout(()=>el.remove(),6700);
+  }
+}
 addEventListener('keydown',e=>{
   if(e.target.closest?.('input,select,textarea'))return;
   if(e.code==='Space'){
@@ -906,6 +1024,9 @@ addEventListener('keydown',e=>{
     else if(room?.status==='result'&&isHost()){e.preventDefault();next()}
   }else if(e.key==='r'||e.key==='R')goBack();
   else if(e.key==='z'||e.key==='Z')undo();
+  else if(e.key==='c'||e.key==='C')checkpoint();
+  else if((e.key==='t'||e.key==='T')&&!$('chatBtn').hidden&&!$('chatDock').hidden){e.preventDefault();$('chatBtn').click()}
+  else if(e.key==='Escape')closePops();
 });
 </script>
 </body>
