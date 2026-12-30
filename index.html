@@ -51,6 +51,11 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 .pop .seg2{display:flex;gap:4px;margin:4px 0 8px}
 .pop .seg2 button{flex:1;min-height:30px;padding:0;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border:0}
 .pop .seg2 button.on{background:var(--acc)}
+.pop .volRow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.pop .volRow span{flex:1}
+.pop .volRow button{min-height:26px;width:30px;padding:0;font-size:11px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:6px}
+.pop input[type=range]{margin:0 0 6px}
+#panel .go.ok{background:var(--ok)}
 .pop .keys{opacity:.75;font-size:12px;line-height:1.6;margin-top:6px}
 #setPop{bottom:24px;z-index:8}
 @media(max-width:700px){.pcOnly{display:none!important}}
@@ -242,6 +247,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <label class="tg"><span>Show compass</span><input type="checkbox" id="optCompass"></label>
   <label class="tg pcOnly"><span>Keep map open</span><input type="checkbox" id="optPin"></label>
   <label class="tg"><span>Show chat</span><input type="checkbox" id="optChat"></label>
+  <label class="tg"><span>Auto ready</span><input type="checkbox" id="optAuto"></label>
+  <div class="volRow"><span>Volume</span><b id="vVol"></b><button type="button" id="volTest" title="Test sound">▶</button></div>
+  <input type="range" id="optVol" min="0" max="100" step="5">
   <div class="pcOnly">Map size</div>
   <div class="seg2 pcOnly" id="optSize"><button data-i="0">S</button><button data-i="1">M</button><button data-i="2">L</button><button data-i="3">XL</button></div>
   <div class="keys pcOnly">Space: Guess / Next<br>Z: Undo move ・ R: Return to start<br>C: Checkpoint ・ T: Chat</div>
@@ -762,7 +770,7 @@ async function startGame(){
     const n=m==='classic'?ROUNDS:2,locs=[];
     for(let i=0;i<n;i++)locs.push(await findPano());
     const s=S(),t=s.maxTime,init=s.indiv?{A:s.hpA,B:s.hpB}:{A:s.hp,B:s.hp};
-    await update(roomRef(),{locs,round:0,guesses:null,log:null,mult:null,chat:null,
+    await update(roomRef(),{locs,round:0,guesses:null,log:null,mult:null,chat:null,ready:null,
       hp:m==='classic'?null:{...init},init:m==='classic'?null:init,
       gameId:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,status:'play',roundEnd:t?now()+t*1000+3000:0,cut:0});
   }catch(e){hostMsg=e.message;try{await update(roomRef(),{status:'lobby'})}catch(_){}}
@@ -793,11 +801,15 @@ function renderDuelBar(){
     $('p'+t).innerHTML=`<div class="face">${face}</div><div class="col"><div class="bar"><i style="width:${Math.min(100,Math.max(0,hp[t])/ini[t]*100)}%"></i><b>${fmt(hp[t])}</b></div><div class="meta"><span>${nm}</span><span class="x">${mx}</span></div></div>`;
   }
 }
+let heard={key:'',n:0},warned='';
 function renderPlay(){
   const r=room.round,gs=guesses(r),act=(isDuel()?fighters():players()).filter(p=>p.online),done=act.filter(p=>gs[p.id]).length;
   $('rnd').textContent=isDuel()?String(r+1):`${r+1}/${ROUNDS}`;$('tot').textContent=fmt(totals()[uid]||0);
   renderDuelBar();
   const mine=gs[uid],spect=isDuel()&&!TEAM[teamOf(uid)];
+  {const key=(room.gameId||'')+':'+r,others=Object.keys(gs).filter(id=>id!==uid).length,s1=S();
+   if(heard.key!==key)heard={key,n:others};
+   else if(others>heard.n){heard.n=others;if(s1.after>0&&!s1.maxTime)SND.guess()}}
   $('wait').hidden=!spect&&!mine&&done===0;
   $('wait').textContent=spect?'Spectating':mine?`Waiting for other players (${done}/${act.length})`:`${done} player${done>1?'s':''} guessed`;
   $('go').hidden=spect;setGo();
@@ -826,6 +838,7 @@ function startTimer(){
     const s=Math.max(0,Math.ceil((end-now())/1000));
     $('tleft').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;$('tpill').classList.toggle('low',s<=10);
     $('tfg').style.strokeDashoffset=100-Math.max(0,Math.min(1,(end-now())/1000/total))*100;
+    {const wk=(room.gameId||'')+':'+room.round;if(s0.maxTime>0&&s<=15&&s>0&&warned!==wk){warned=wk;if(s>=13)SND.warn()}}
     if(s<=0){
       if(myPin&&canGuess())submit();
       if(isHost()&&now()>end+1500){clearInterval(tId);toResult()}
@@ -872,7 +885,7 @@ function showResult(){
     dot(L,'#1e7a4d','',10);
     if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?90:100):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
   },60);
-  renderResultPanel();
+  renderResultPanel();autoReady();
 }
 function hpRow(){
   const hp=room.hp||initHP(),ini=initHP();
@@ -890,9 +903,35 @@ function renderResultPanel(){
       <div class="place">${esc(label('A'))} ${fmt(lg.A)} pts / ${esc(label('B'))} ${fmt(lg.B)} pts</div>${hpRow()}`;
   }else head=`<div class="num">${me?fmt(me.pts)+' pts':'No guess'}</div><div class="meter"><i style="width:${(me?.pts||0)/MAX*100}%"></i></div>`;
   $('panel').innerHTML=`${head}${L.desc?`<div class="place">Answer: ${esc(L.desc)}</div>`:''}${table}
-    ${isHost()?`<button class="go" id="next">${isOver()?'View final results':'Next round'}</button>`:`<div class="place" style="margin-top:10px">Waiting for the host…</div>`}`;
+    ${readyBtn()}`;
   $('panel').hidden=false;
-  if($('next'))$('next').onclick=next;
+  if($('next'))$('next').onclick=toggleReady;
+  checkReady();
+}
+// 次へ進むのに必要な人（デュエルは対戦する2人／チーム、ほかは全員。接続が切れた人は待たない）
+const readyNeed=()=>(isDuel()?fighters():players()).filter(p=>p.online);
+const readyMap=()=>room?.ready?.[room.round]||{};
+function readyBtn(){
+  const need=readyNeed(),rd=readyMap(),n=need.filter(p=>rd[p.id]).length,me=!!rd[uid],cnt=need.length>1?` (${n}/${need.length})`:'';
+  if(!need.some(p=>p.id===uid))return `<div class="place" style="margin-top:10px">Waiting for players…${cnt}</div>`;
+  return `<button class="go${me?' ok':''}" id="next">${me?'Ready ✓':isOver()?'View final results':'Next round'}${cnt}</button>${me&&n<need.length?'<div class="place">Waiting for the others… (press again to cancel)</div>':''}`;
+}
+function toggleReady(){
+  if(room?.status!=='result'||hostBusy)return;
+  if(!readyNeed().some(p=>p.id===uid))return;
+  set(roomRef(`ready/${room.round}/${uid}`),readyMap()[uid]?null:true).catch(()=>{});
+}
+function checkReady(){
+  if(!isHost()||room.status!=='result'||hostBusy)return;
+  const need=readyNeed(),rd=readyMap();
+  if(need.length&&need.every(p=>rd[p.id]))next();
+}
+// 自動準備完了：結果を4秒見せてから準備完了にする
+let autoT=0;
+function autoReady(){
+  clearTimeout(autoT);if(store.get('jp-opt-auto')!=='1'||room?.status!=='result')return;
+  const key=(room.gameId||'')+':'+room.round;
+  autoT=setTimeout(()=>{if(room?.status==='result'&&(room.gameId||'')+':'+room.round===key&&!readyMap()[uid])toggleReady()},4000);
 }
 async function next(){
   if(!isHost()||room.status!=='result'||hostBusy)return;
@@ -901,7 +940,7 @@ async function next(){
   hostBusy=true;
   try{
     if(!room.locs[r+1]){if($('next')){$('next').disabled=true;$('next').textContent='Loading next location…'}await set(roomRef(`locs/${r+1}`),await findPano())}
-    await update(roomRef(),{round:r+1,status:'play',roundEnd:t?now()+t*1000+2000:0,cut:0});
+    await update(roomRef(),{round:r+1,status:'play',[`ready/${r}`]:null,roundEnd:t?now()+t*1000+2000:0,cut:0});
   }catch(e){if($('next')){$('next').disabled=false;$('next').textContent='Try again'}}
   hostBusy=false;
 }
@@ -942,11 +981,11 @@ function renderFinalPanel(){
     table=room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}. ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> pts</td></tr>`).join('')}</table>`;
   }
   $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP · Level ${lvOf(prof?.xp)}</div>`:''}${table}
-    ${isHost()?`<button class="go" id="again">Play again</button><br>${room.solo?'':'<button class="link" id="toLobby">Change rules</button>'}`:'<div class="place" style="margin-top:10px">Waiting for the host…</div>'}
+    ${isHost()?`<button class="go" id="again">Play again</button><br>${room.solo?'':'<button class="link" id="toLobby">Back to lobby</button>'}`:'<div class="place" style="margin-top:10px">Waiting for the host…</div>'}
     <br><button class="link" id="toHome">Back to home</button>`;
   $('panel').hidden=false;
   if($('again'))$('again').onclick=startGame;
-  if($('toLobby'))$('toLobby').onclick=()=>update(roomRef(),{status:'lobby',guesses:null,log:null});
+  if($('toLobby'))$('toLobby').onclick=()=>update(roomRef(),{status:'lobby',guesses:null,log:null,ready:null});
   $('toHome').onclick=async()=>{await leaveRoom();goHome()};
 }
 
@@ -976,12 +1015,37 @@ function applyOpts(){
   $('optCompass').checked=store.get('jp-opt-compass')!=='0';
   $('optPin').checked=$('gbox').classList.contains('pin');
   $('optChat').checked=store.get('jp-opt-chat')!=='0';
+  $('optAuto').checked=store.get('jp-opt-auto')==='1';
+  $('optVol').value=volPct();$('vVol').textContent=volPct()+'%';
   for(const b of $('optSize').children)b.classList.toggle('on',+b.dataset.i===sizeIx);
   if(store.get('jp-opt-chat')==='0')$('feed').innerHTML='';
 }
 $('gear').onclick=()=>{const open=$('setPop').hidden;closePops();if(open){$('setPop').hidden=false;$('gear').classList.add('on');applyOpts()}};
 $('optCompass').onchange=()=>{store.set('jp-opt-compass',$('optCompass').checked?'1':'0');applyOpts()};
 $('optChat').onchange=()=>{store.set('jp-opt-chat',$('optChat').checked?'1':'0');applyOpts()};
+$('optAuto').onchange=()=>{store.set('jp-opt-auto',$('optAuto').checked?'1':'0');applyOpts();if($('optAuto').checked)autoReady()};
+$('optVol').oninput=()=>{store.set('jp-opt-vol',$('optVol').value);$('vVol').textContent=volPct()+'%'};
+$('optVol').onchange=()=>SND.guess();
+$('volTest').onclick=()=>{unlockAudio();SND.warn()};
+
+// ---------- 効果音（ファイルを使わずに鳴らす） ----------
+function volPct(){const v=store.get('jp-opt-vol');return v===null||v===undefined||v===''?70:Math.max(0,Math.min(100,+v||0))}
+let actx=null;
+function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(_){}}
+addEventListener('pointerdown',unlockAudio,{capture:true});addEventListener('keydown',unlockAudio,{capture:true});
+function beep(notes){
+  const v=volPct()/100;if(!actx||!v)return;let t=actx.currentTime+0.01;
+  for(const [hz,d,type,gap] of notes){
+    const o=actx.createOscillator(),g=actx.createGain(),peak=(type==='square'?0.12:0.35)*v;
+    o.type=type||'sine';o.frequency.value=hz;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+0.03);t+=gap??d;
+  }
+}
+const SND={
+  guess:()=>beep([[988,.14,'sine',.1],[1319,.3]]),                         // ほかの人が予想した
+  warn:()=>beep([[740,.12,'square',.18],[740,.12,'square',.18],[988,.32,'square']]) // 残り15秒
+};
 $('optPin').onchange=()=>{if($('gbox').classList.contains('pin')!==$('optPin').checked)$('gpin').click();applyOpts()};
 for(const b of $('optSize').children)b.onclick=()=>{sizeIx=+b.dataset.i;applySize();applyOpts()};
 applyOpts();
@@ -1021,7 +1085,7 @@ addEventListener('keydown',e=>{
   if(e.target.closest?.('input,select,textarea'))return;
   if(e.code==='Space'){
     if(room?.status==='play'&&myPin&&canGuess()){e.preventDefault();submit()}
-    else if(room?.status==='result'&&isHost()){e.preventDefault();next()}
+    else if(room?.status==='result'){e.preventDefault();toggleReady()}
   }else if(e.key==='r'||e.key==='R')goBack();
   else if(e.key==='z'||e.key==='Z')undo();
   else if(e.key==='c'||e.key==='C')checkpoint();
