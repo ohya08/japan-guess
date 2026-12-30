@@ -147,6 +147,17 @@ body.res #feed{flex-direction:column-reverse}
 .hpRow .lbl{font-size:13px;display:flex;justify-content:space-between;gap:6px}
 .hpRow .A i{background:var(--A)}.hpRow .B i{background:var(--B)}
 table{margin:8px auto 0;border-collapse:collapse;font-size:14px;max-width:560px;width:100%}
+.rtWrap{overflow-x:auto;margin:10px auto 0;max-width:760px}
+table.rt{max-width:760px;font-size:13px;margin:0 auto}
+table.rt th{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--mute);text-transform:uppercase;text-align:left;padding:4px 8px;white-space:nowrap}
+table.rt td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
+table.rt td b{font-size:14px}
+table.rt small{display:block;font-size:11px;color:var(--mute)}
+table.rt small.dn{color:#e0453a;font-weight:800}table.rt small.up{color:var(--ok);font-weight:800}
+table.rt tr.last td{background:rgba(138,108,255,.12)}
+.mx{display:inline-block;font-size:10px;font-weight:800;background:#8a6cff;color:#fff;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.mx.heal{background:var(--ok)}
+table.rt th .av{width:20px;height:20px;font-size:10px;border-width:1px}
 td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 td.r{text-align:right;white-space:nowrap}
 .av{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:13px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
@@ -417,7 +428,8 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>Math.round(n||0).toLocaleString('ja-JP');
 const dist=d=>d<1?`${fmt(d*1000)} m`:d<10?`${d.toFixed(1)} km`:`${fmt(d)} km`;
-const score=d=>d<0.05?MAX:Math.round(MAX*Math.exp(-d/200));
+const FULL_KM=0.05;// この距離（50m）より近ければ5000点
+const score=d=>d<FULL_KM?MAX:Math.round(MAX*Math.exp(-d/200));
 const isMobile=()=>matchMedia('(max-width:700px)').matches;
 const lvOf=xp=>Math.floor(Math.sqrt((xp||0)/300))+1;
 const lvBase=l=>300*(l-1)**2;
@@ -589,7 +601,7 @@ function initMaps(){
   pano.addListener('zoom_changed',()=>{if(room?.status==='play'&&!rules.zoom&&(pano.getZoom()||0)!==0)pano.setZoom(0)});
   gmap=new google.maps.Map($('gmap'),{center:JAPAN,zoom:5,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',draggableCursor:'crosshair',keyboardShortcuts:false});
   guessMarker=new google.maps.Marker({map:null});
-  gmap.addListener('click',e=>{if(!canGuess())return;myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setMap(gmap);setGo()});
+  gmap.addListener('click',e=>{if(!canGuess())return;myPin={lat:e.latLng.lat(),lng:e.latLng.lng()};guessMarker.setPosition(myPin);guessMarker.setIcon(faceIcon(uid,36));guessMarker.setMap(gmap);setGo()});
 }
 let rules=DEF;
 function applyRules(s){
@@ -610,7 +622,22 @@ async function findPano(){
   }
   throw new Error('風景が見つかりませんでした。もう一度試してください。');
 }
-function clearMarks(){marks.forEach(m=>m.setMap(null));marks=[];guessMarker.setMap(null)}
+let markGen=0;
+function clearMarks(){markGen++;marks.forEach(m=>m.setMap(null));marks=[];guessMarker.setMap(null)}
+// アイコン（登録画像か頭文字）を丸く切り抜いたピン
+const faceCache={};
+function faceIcon(id,size=34){
+  const p=pOf(id),c=colorOf(id),img=okIcon(p.icon)?p.icon:'',key=[id,size,c,img.length,p.name].join('|');
+  if(!faceCache[key]){
+    const ch=esc((p.name||'?').trim().slice(0,1)||'?');
+    const inner=img?`<image href="${img}" xlink:href="${img}" x="4" y="4" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/>`
+      :`<circle cx="20" cy="20" r="16" fill="${c}"/><text x="20" y="26" font-size="17" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">${ch}</text>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" viewBox="0 0 40 40"><defs><clipPath id="c"><circle cx="20" cy="20" r="16"/></clipPath></defs><circle cx="20" cy="20" r="19.5" fill="${c}"/><circle cx="20" cy="20" r="17.2" fill="#fff"/>${inner}</svg>`;
+    faceCache[key]={url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(size,size),anchor:new google.maps.Point(size/2,size/2)};
+  }
+  return faceCache[key];
+}
+function face(pos,id,size){marks.push(new google.maps.Marker({map:gmap,position:pos,zIndex:500,title:nameOf(id),icon:faceIcon(id,size)}))}
 function dot(pos,color,label,scale=8){marks.push(new google.maps.Marker({map:gmap,position:pos,label:label?{text:label,color:'#fff',fontWeight:'800',fontSize:'11px'}:undefined,icon:{path:google.maps.SymbolPath.CIRCLE,scale,fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:3}}))}
 // 正解のピン：黄色いしずく形に旗（最終結果ではラウンド番号）。周りに薄い光の輪
 function ans(pos,num){
@@ -618,7 +645,7 @@ function ans(pos,num){
   const inner=num?`<text x="20" y="24.5" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">${num}</text>`
     :`<path d="M16 11.5v15M16 11.5h9l-2.2 3.6 2.2 3.6h-9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="54" viewBox="0 0 40 54"><path d="M20 52S3 32.5 3 19a17 17 0 0134 0c0 13.5-17 33-17 33z" fill="#ffd24a" stroke="#1b2a2a" stroke-width="3"/><circle cx="20" cy="19" r="10.5" fill="#1b2a2a"/>${inner}</svg>`;
-  marks.push(new google.maps.Marker({map:gmap,position:pos,clickable:false,zIndex:900,icon:{path:google.maps.SymbolPath.CIRCLE,scale:num?14:22,fillColor:"#ffd24a",fillOpacity:.35,strokeColor:"#ffd24a",strokeOpacity:.9,strokeWeight:2}}));
+  marks.push(new google.maps.Circle({map:gmap,center:pos,radius:FULL_KM*1000,clickable:false,zIndex:1,fillColor:"#ffd24a",fillOpacity:.35,strokeColor:"#e0a800",strokeOpacity:.9,strokeWeight:2}));
   marks.push(new google.maps.Marker({map:gmap,position:pos,zIndex:1000,title:"Answer",icon:{url:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg),scaledSize:new google.maps.Size(w,h),anchor:new google.maps.Point(w/2,h*52/54)}}));
 }
 function dash(a,b){marks.push(new google.maps.Polyline({map:gmap,path:[a,b],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#1b2a2a',scale:3},offset:'0',repeat:'14px'}]}))}
@@ -789,7 +816,7 @@ $('start').onclick=startGame;
 
 function startRound(){
   const L=room.locs[room.round];
-  clearMarks();myPin=null;$('panel').hidden=true;
+  clearMarks();myPin=null;$('panel').hidden=true;guessMarker.setMap(null);
   startId=L.pano;hist=[];undoing=false;setCp(null);closePops();
   applyRules(S());
   pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(0);
@@ -886,11 +913,12 @@ function showResult(){
   for(const id of['hud','top','mapBtn','tools','wait'])$(id).hidden=true;
   showDuel(isDuel());renderDuelBar();
   const L=LL(room.locs[room.round]),g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
-  clearMarks();
+  clearMarks();const gen=markGen,rr=room.round;
   setTimeout(()=>{
+    if(gen!==markGen||room?.status!=='result'||room.round!==rr)return;
     google.maps.event.trigger(gmap,'resize');
     const b=new google.maps.LatLngBounds();b.extend(L);
-    for(const [id,x] of Object.entries(guesses(room.round))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}
+    for(const [id,x] of Object.entries(guesses(room.round))){const p=LL(x);dash(p,L);face(p,id,34);b.extend(p)}
     ans(L);
     if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?90:100):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
   },60);
@@ -960,8 +988,8 @@ function showFinal(){
   clearMarks();
   const g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   const b=new google.maps.LatLngBounds();
-  (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}ans(L,r+1);b.extend(L)});
-  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.55)})},60);
+  (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);face(p,id,28);b.extend(p)}ans(L,r+1);b.extend(L)});
+  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.6)})},60);
   award();renderFinalPanel();
 }
 // 経験値（各自が自分の分だけ記録する）
@@ -976,18 +1004,43 @@ function award(){
   update(ref(db,`profiles/${uid}`),{xp:(prof.xp||0)+gain,games:(prof.games||0)+1,wins:(prof.wins||0)+(won?1:0),best:isDuel()?(prof.best||0):Math.max(prof.best||0,mine),lastGame:gid,
     [`stats/${k}`]:{games:(st.games||0)+1,wins:(st.wins||0)+(won?1:0),best:isDuel()?(st.best||0):Math.max(st.best||0,mine),duels:(st.duels||0)+(isDuel()?1:0),duelWins:(st.duelWins||0)+(isDuel()&&won?1:0)}}).catch(()=>{});
 }
+// ラウンドごとの表（デュエル・チームデュエル）
+function duelRounds(){
+  const lg=room.log||{},rs=Object.keys(lg).map(Number).sort((a,b)=>a-b),hp={...initHP()},last=rs[rs.length-1];
+  // チームの中でいちばん良かった予想の距離
+  const bestD=(r,t)=>{const gs=guesses(r);let d=null,pt=-1;for(const p of fighters())if(p.team===t&&gs[p.id]&&(gs[p.id].pts||0)>pt){pt=gs[p.id].pts||0;d=gs[p.id].d}return d};
+  const rows=rs.map(r=>{
+    const x=lg[r],ch={A:0,B:0};
+    if(x.heal){ch.A=x.hA||0;ch.B=x.hB||0}else if(x.win){const l=x.win==='A'?'B':'A';ch[l]=-Math.min(hp[l],x.dmg||0)}
+    hp.A=Math.max(0,hp.A+ch.A);hp.B=Math.max(0,hp.B+ch.B);
+    const sc=t=>{const d=bestD(r,t);return `<td><b>${fmt(x[t])} pts</b><small>${d==null?'No guess':dist(d)}</small></td>`};
+    const hc=t=>`<td><b>${fmt(hp[t])}</b><small class="${ch[t]<0?'dn':ch[t]>0?'up':''}">${ch[t]>0?'+':''}${fmt(ch[t])}</small></td>`;
+    const badge=x.heal?'<span class="mx heal">HEAL</span>':(x.m||1)>1?`<span class="mx">×${x.m}</span>`:'';
+    return `<tr class="${r===last?'last':''}"><td><b>Round ${r+1}</b>${badge}</td>${sc('A')}${sc('B')}${hc('A')}${hc('B')}</tr>`;
+  }).join('');
+  const nA=esc(label('A')),nB=esc(label('B'));
+  return `<div class="rtWrap"><table class="rt"><tr><th></th><th style="color:${TEAM.A.color}">${nA} score</th><th style="color:${TEAM.B.color}">${nB} score</th><th style="color:${TEAM.A.color}">${nA} health</th><th style="color:${TEAM.B.color}">${nB} health</th></tr>${rows}</table></div>`;
+}
+// ラウンドごとの表（みんなで・ひとりで）
+function classicRounds(rows){
+  const n=Math.min((room.locs||[]).length,room.round+1),ps=room.solo?players().filter(p=>p.id===uid):rows;
+  if(!n||!ps.length)return '';
+  const body=Array.from({length:n},(_,r)=>{const gs=guesses(r);
+    return `<tr class="${r===n-1?'last':''}"><td><b>Round ${r+1}</b></td>${ps.map(p=>{const g=gs[p.id];return `<td><b>${g?fmt(g.pts):0} pts</b><small>${g?dist(g.d):'No guess'}</small></td>`}).join('')}</tr>`}).join('');
+  const head=ps.map(p=>`<th><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></th>`).join('');
+  return `<div class="rtWrap"><table class="rt"><tr><th></th>${room.solo?'<th>Your score</th>':head}</tr>${body}</table></div>`;
+}
 function renderFinalPanel(){
   const tot=totals(),gain=awarded[room.gameId];
   let head,table;
   if(isDuel()){
     const w=winnerTeam();
     head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' wins!':'Draw'}</div>${hpRow()}`;
-    const lg=room.log||{};
-    table=`<table>${Object.keys(lg).map(Number).sort((a,b)=>a-b).map(r=>{const x=lg[r];return `<tr><td>Round ${r+1}</td><td class="r">${fmt(x.A)} − ${fmt(x.B)}</td><td class="r">${x.heal?`<span style="color:var(--ok)">Heal +${fmt(x.hA)} / +${fmt(x.hB)}</span>`:x.win?`<span style="color:${TEAM[x.win==='A'?'B':'A'].color}">−${fmt(x.dmg)}</span> ×${x.m}`:'—'}</td></tr>`}).join('')}</table>`;
+    table=duelRounds();
   }else{
     const rows=players().filter(p=>p.online||tot[p.id]).sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
     head=room.solo?`<div class="num">${fmt(tot[uid])} pts</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} wins!</div>`;
-    table=room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}. ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> pts</td></tr>`).join('')}</table>`;
+    table=(room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}. ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> pts</td></tr>`).join('')}</table>`)+classicRounds(rows);
   }
   $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP · Level ${lvOf(prof?.xp)}</div>`:''}${table}
     ${isHost()?`<button class="go" id="again">Play again</button><br>${room.solo?'':'<button class="link" id="toLobby">Back to lobby</button>'}`:'<div class="place" style="margin-top:10px">Waiting for the host…</div>'}
