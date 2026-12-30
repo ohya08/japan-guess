@@ -612,6 +612,15 @@ async function findPano(){
 }
 function clearMarks(){marks.forEach(m=>m.setMap(null));marks=[];guessMarker.setMap(null)}
 function dot(pos,color,label,scale=8){marks.push(new google.maps.Marker({map:gmap,position:pos,label:label?{text:label,color:'#fff',fontWeight:'800',fontSize:'11px'}:undefined,icon:{path:google.maps.SymbolPath.CIRCLE,scale,fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:3}}))}
+// 正解のピン：黄色いしずく形に旗（最終結果ではラウンド番号）。周りに薄い光の輪
+function ans(pos,num){
+  const w=num?34:42,h=Math.round(w*1.35);
+  const inner=num?`<text x="20" y="24.5" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">${num}</text>`
+    :`<path d="M16 11.5v15M16 11.5h9l-2.2 3.6 2.2 3.6h-9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="54" viewBox="0 0 40 54"><path d="M20 52S3 32.5 3 19a17 17 0 0134 0c0 13.5-17 33-17 33z" fill="#ffd24a" stroke="#1b2a2a" stroke-width="3"/><circle cx="20" cy="19" r="10.5" fill="#1b2a2a"/>${inner}</svg>`;
+  marks.push(new google.maps.Marker({map:gmap,position:pos,clickable:false,zIndex:900,icon:{path:google.maps.SymbolPath.CIRCLE,scale:num?14:22,fillColor:"#ffd24a",fillOpacity:.35,strokeColor:"#ffd24a",strokeOpacity:.9,strokeWeight:2}}));
+  marks.push(new google.maps.Marker({map:gmap,position:pos,zIndex:1000,title:"Answer",icon:{url:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg),scaledSize:new google.maps.Size(w,h),anchor:new google.maps.Point(w/2,h*52/54)}}));
+}
 function dash(a,b){marks.push(new google.maps.Polyline({map:gmap,path:[a,b],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#1b2a2a',scale:3},offset:'0',repeat:'14px'}]}))}
 const LL=o=>({lat:o.lat,lng:o.lng});
 
@@ -882,7 +891,7 @@ function showResult(){
     google.maps.event.trigger(gmap,'resize');
     const b=new google.maps.LatLngBounds();b.extend(L);
     for(const [id,x] of Object.entries(guesses(room.round))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}
-    dot(L,'#1e7a4d','',10);
+    ans(L);
     if(Object.keys(guesses(room.round)).length)gmap.fitBounds(b,{top:isDuel()?(isMobile()?90:100):60,left:40,right:40,bottom:Math.round(innerHeight*.5)});else{gmap.setCenter(L);gmap.setZoom(8)}
   },60);
   renderResultPanel();autoReady();
@@ -951,7 +960,7 @@ function showFinal(){
   clearMarks();
   const g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   const b=new google.maps.LatLngBounds();
-  (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}dot(L,'#1e7a4d',String(r+1),11);b.extend(L)});
+  (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);dot(p,colorOf(id));b.extend(p)}ans(L,r+1);b.extend(L)});
   setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.55)})},60);
   award();renderFinalPanel();
 }
