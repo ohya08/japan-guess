@@ -155,6 +155,18 @@ table.rt td b{font-size:14px}
 table.rt small{display:block;font-size:11px;color:var(--mute)}
 table.rt small.dn{color:#e0453a;font-weight:800}table.rt small.up{color:var(--ok);font-weight:800}
 table.rt tr.last td{background:rgba(138,108,255,.12)}
+table.rt tr[data-r]{cursor:pointer}
+table.rt tr[data-r]:hover td{background:rgba(0,0,0,.05)}
+table.rt tr.sel td{background:rgba(255,210,74,.35)!important}
+table.rt .ans{display:block;font-size:11px;color:var(--mute);white-space:normal;min-width:7em;max-width:12em}
+#panel.fin{display:flex;flex-direction:column;height:clamp(220px,32vh,340px);max-height:none;padding:10px 12px 8px}
+#panel.fin .fhead{flex:none;display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap}
+#panel.fin .fhead .num{font-size:24px}
+#panel.fin .scr{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);margin-top:6px}
+#panel.fin .scr .rtWrap{margin-top:4px}
+#panel.fin .btns{flex:none;display:flex;gap:8px 14px;justify-content:center;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+#panel.fin .btns .go{margin:0;min-width:150px;min-height:40px}
+#panel.fin .tip{font-size:11px;color:var(--mute);margin:2px 0 0}
 .mx{display:inline-block;font-size:10px;font-weight:800;background:#8a6cff;color:#fff;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
 .mx.heal{background:var(--ok)}
 table.rt th .av{width:20px;height:20px;font-size:10px;border-width:1px}
@@ -630,10 +642,11 @@ function faceIcon(id,size=34){
   const p=pOf(id),c=colorOf(id),img=okIcon(p.icon)?p.icon:'',key=[id,size,c,img.length,p.name].join('|');
   if(!faceCache[key]){
     const ch=esc((p.name||'?').trim().slice(0,1)||'?');
-    const inner=img?`<image href="${img}" xlink:href="${img}" x="4" y="4" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/>`
-      :`<circle cx="20" cy="20" r="16" fill="${c}"/><text x="20" y="26" font-size="17" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">${ch}</text>`;
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" viewBox="0 0 40 40"><defs><clipPath id="c"><circle cx="20" cy="20" r="16"/></clipPath></defs><circle cx="20" cy="20" r="19.5" fill="${c}"/><circle cx="20" cy="20" r="17.2" fill="#fff"/>${inner}</svg>`;
-    faceCache[key]={url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(size,size),anchor:new google.maps.Point(size/2,size/2)};
+    const inner=img?`<image href="${img}" xlink:href="${img}" x="7.5" y="6.5" width="25" height="25" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/>`
+      :`<circle cx="20" cy="19" r="12.5" fill="${c}"/><text x="20" y="24" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">${ch}</text>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="54" viewBox="0 0 40 54"><defs><clipPath id="c"><circle cx="20" cy="19" r="12.5"/></clipPath></defs><path d="M20 52S3 32.5 3 19a17 17 0 0134 0c0 13.5-17 33-17 33z" fill="${c}" stroke="#1b2a2a" stroke-width="3"/><circle cx="20" cy="19" r="14" fill="#fff"/>${inner}</svg>`;
+    const w=size,h=Math.round(size*54/40);
+    faceCache[key]={url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(w,h),anchor:new google.maps.Point(w/2,h*52/54)};
   }
   return faceCache[key];
 }
@@ -816,7 +829,7 @@ $('start').onclick=startGame;
 
 function startRound(){
   const L=room.locs[room.round];
-  clearMarks();myPin=null;$('panel').hidden=true;guessMarker.setMap(null);
+  clearMarks();myPin=null;$('panel').hidden=true;$('panel').classList.remove('fin');guessMarker.setMap(null);
   startId=L.pano;hist=[];undoing=false;setCp(null);closePops();
   applyRules(S());
   pano.setPano(L.pano);pano.setPov({heading:L.heading||0,pitch:0});pano.setZoom(0);
@@ -930,6 +943,7 @@ function hpRow(){
 }
 const isOver=()=>{if(!isDuel())return room.round+1>=ROUNDS;const mr=S().maxRounds;return (room.hp?.A??1)<=0||(room.hp?.B??1)<=0||(mr>0&&room.round+1>=mr)||room.round+1>=SAFETY_ROUNDS};
 function renderResultPanel(){
+  $('panel').classList.remove('fin');
   const r=room.round,L=room.locs[r],gs=guesses(r),me=gs[uid],tot=totals();
   const rows=(isDuel()?fighters():players()).map(p=>({p,g:gs[p.id]})).sort((a,b)=>(b.g?.pts||0)-(a.g?.pts||0));
   const table=`<table>${rows.map(({p,g})=>`<tr><td><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></td><td class="r">${g?dist(g.d):'—'}</td><td class="r"><b>${g?fmt(g.pts):0}</b></td>${isDuel()?'':`<td class="r">Total ${fmt(tot[p.id])}</td>`}</tr>`).join('')}</table>`;
@@ -989,8 +1003,9 @@ function showFinal(){
   const g=$('gbox');g.hidden=false;g.classList.add('full');g.classList.remove('open');
   const b=new google.maps.LatLngBounds();
   (room.locs||[]).slice(0,room.round+1).forEach((l,r)=>{const L=LL(l);for(const [id,x] of Object.entries(guesses(r))){const p=LL(x);dash(p,L);face(p,id,28);b.extend(p)}ans(L,r+1);b.extend(L)});
-  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');gmap.fitBounds(b,{top:40,left:40,right:40,bottom:Math.round(innerHeight*.6)})},60);
+  finalBounds=b;selR=-1;
   award();renderFinalPanel();
+  setTimeout(()=>{google.maps.event.trigger(gmap,'resize');fitFinal()},60);
 }
 // 経験値（各自が自分の分だけ記録する）
 function award(){
@@ -1004,6 +1019,7 @@ function award(){
   update(ref(db,`profiles/${uid}`),{xp:(prof.xp||0)+gain,games:(prof.games||0)+1,wins:(prof.wins||0)+(won?1:0),best:isDuel()?(prof.best||0):Math.max(prof.best||0,mine),lastGame:gid,
     [`stats/${k}`]:{games:(st.games||0)+1,wins:(st.wins||0)+(won?1:0),best:isDuel()?(st.best||0):Math.max(st.best||0,mine),duels:(st.duels||0)+(isDuel()?1:0),duelWins:(st.duelWins||0)+(isDuel()&&won?1:0)}}).catch(()=>{});
 }
+const ansName=r=>{const d=room.locs?.[r]?.desc;return d?`<span class="ans">${esc(d)}</span>`:''};
 // ラウンドごとの表（デュエル・チームデュエル）
 function duelRounds(){
   const lg=room.log||{},rs=Object.keys(lg).map(Number).sort((a,b)=>a-b),hp={...initHP()},last=rs[rs.length-1];
@@ -1016,7 +1032,7 @@ function duelRounds(){
     const sc=t=>{const d=bestD(r,t);return `<td><b>${fmt(x[t])} pts</b><small>${d==null?'No guess':dist(d)}</small></td>`};
     const hc=t=>`<td><b>${fmt(hp[t])}</b><small class="${ch[t]<0?'dn':ch[t]>0?'up':''}">${ch[t]>0?'+':''}${fmt(ch[t])}</small></td>`;
     const badge=x.heal?'<span class="mx heal">HEAL</span>':(x.m||1)>1?`<span class="mx">×${x.m}</span>`:'';
-    return `<tr class="${r===last?'last':''}"><td><b>Round ${r+1}</b>${badge}</td>${sc('A')}${sc('B')}${hc('A')}${hc('B')}</tr>`;
+    return `<tr data-r="${r}" class="${r===last?'last':''}${r===selR?' sel':''}"><td><b>Round ${r+1}</b>${badge}${ansName(r)}</td>${sc('A')}${sc('B')}${hc('A')}${hc('B')}</tr>`;
   }).join('');
   const nA=esc(label('A')),nB=esc(label('B'));
   return `<div class="rtWrap"><table class="rt"><tr><th></th><th style="color:${TEAM.A.color}">${nA} score</th><th style="color:${TEAM.B.color}">${nB} score</th><th style="color:${TEAM.A.color}">${nA} health</th><th style="color:${TEAM.B.color}">${nB} health</th></tr>${rows}</table></div>`;
@@ -1026,26 +1042,45 @@ function classicRounds(rows){
   const n=Math.min((room.locs||[]).length,room.round+1),ps=room.solo?players().filter(p=>p.id===uid):rows;
   if(!n||!ps.length)return '';
   const body=Array.from({length:n},(_,r)=>{const gs=guesses(r);
-    return `<tr class="${r===n-1?'last':''}"><td><b>Round ${r+1}</b></td>${ps.map(p=>{const g=gs[p.id];return `<td><b>${g?fmt(g.pts):0} pts</b><small>${g?dist(g.d):'No guess'}</small></td>`}).join('')}</tr>`}).join('');
+    return `<tr data-r="${r}" class="${r===n-1?'last':''}${r===selR?' sel':''}"><td><b>Round ${r+1}</b>${ansName(r)}</td>${ps.map(p=>{const g=gs[p.id];return `<td><b>${g?fmt(g.pts):0} pts</b><small>${g?dist(g.d):'No guess'}</small></td>`}).join('')}</tr>`}).join('');
   const head=ps.map(p=>`<th><span class="pn">${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}</span></th>`).join('');
   return `<div class="rtWrap"><table class="rt"><tr><th></th>${room.solo?'<th>Your score</th>':head}</tr>${body}</table></div>`;
 }
+// 最終結果の地図：全体、またはクリックしたラウンドの「答え」と「自分の予想」をアップ
+let finalBounds=null,selR=-1;
+const padFinal=()=>({top:40,left:40,right:40,bottom:($('panel').offsetHeight||240)+30});
+function fitFinal(){if(finalBounds&&!finalBounds.isEmpty())gmap.fitBounds(finalBounds,padFinal())}
+function focusRound(r){
+  if(r===selR){selR=-1;fitFinal();markSel();return}
+  selR=r;markSel();
+  const L=LL(room.locs[r]),gs=guesses(r),mine=gs[uid],b=new google.maps.LatLngBounds();b.extend(L);
+  // 自分が予想していないとき（観戦など）は、そのラウンドの全員の予想を入れる
+  if(mine)b.extend(LL(mine));else for(const x of Object.values(gs))b.extend(LL(x));
+  const ne=b.getNorthEast(),sw=b.getSouthWest();
+  if(Math.abs(ne.lat()-sw.lat())<0.002&&Math.abs(ne.lng()-sw.lng())<0.002){gmap.setCenter(L);gmap.setZoom(15);gmap.panBy(0,($('panel').offsetHeight||240)/2)}
+  else gmap.fitBounds(b,{...padFinal(),top:70,left:70,right:70});
+}
+function markSel(){for(const tr of document.querySelectorAll('#panel tr[data-r]'))tr.classList.toggle('sel',+tr.dataset.r===selR)}
 function renderFinalPanel(){
   const tot=totals(),gain=awarded[room.gameId];
   let head,table;
   if(isDuel()){
     const w=winnerTeam();
-    head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' wins!':'Draw'}</div>${hpRow()}`;
-    table=duelRounds();
+    head=`<div class="num" style="color:${w?TEAM[w].color:'var(--ink)'}">${w?esc(label(w))+' wins!':'Draw'}</div>`;
+    table=hpRow()+duelRounds();
   }else{
     const rows=players().filter(p=>p.online||tot[p.id]).sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
-    head=room.solo?`<div class="num">${fmt(tot[uid])} pts</div><div class="meter"><i style="width:${(tot[uid]||0)/(MAX*ROUNDS)*100}%"></i></div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} wins!</div>`;
+    head=room.solo?`<div class="num">${fmt(tot[uid])} pts</div>`:`<div class="num">${esc(nameOf(rows[0]?.id))} wins!</div>`;
     table=(room.solo?'':`<table>${rows.map((p,i)=>`<tr><td><span class="pn">${i+1}. ${avatar(pOf(p.id),'',colorOf(p.id))}${esc(nameOf(p.id))}<span class="lv">Lv${lvOf(pOf(p.id).xp)}</span></span></td><td class="r"><b>${fmt(tot[p.id])}</b> pts</td></tr>`).join('')}</table>`)+classicRounds(rows);
   }
-  $('panel').innerHTML=`${head}${gain?`<div class="place">+${fmt(gain)} XP · Level ${lvOf(prof?.xp)}</div>`:''}${table}
-    ${isHost()?`<button class="go" id="again">Play again</button><br>${room.solo?'':'<button class="link" id="toLobby">Back to lobby</button>'}`:'<div class="place" style="margin-top:10px">Waiting for the host…</div>'}
-    <br><button class="link" id="toHome">Back to home</button>`;
-  $('panel').hidden=false;
+  const sc=$('panel').querySelector('.scr')?.scrollTop||0;
+  $('panel').classList.add('fin');
+  $('panel').innerHTML=`<div class="fhead">${head}${gain?`<div class="place">+${fmt(gain)} XP · Level ${lvOf(prof?.xp)}</div>`:''}</div>
+    <div class="scr">${table}<div class="tip">Tap a round to zoom in on the map. Tap it again to see all rounds.</div></div>
+    <div class="btns">${isHost()?`<button class="go" id="again">Play again</button>${room.solo?'':'<button class="link" id="toLobby">Back to lobby</button>'}`:'<span class="place">Waiting for the host…</span>'}
+    <button class="link" id="toHome">Back to home</button></div>`;
+  $('panel').hidden=false;$('panel').querySelector('.scr').scrollTop=sc;
+  for(const tr of $('panel').querySelectorAll('tr[data-r]'))tr.onclick=()=>focusRound(+tr.dataset.r);
   if($('again'))$('again').onclick=startGame;
   if($('toLobby'))$('toLobby').onclick=()=>update(roomRef(),{status:'lobby',guesses:null,log:null,ready:null});
   $('toHome').onclick=async()=>{await leaveRoom();goHome()};
